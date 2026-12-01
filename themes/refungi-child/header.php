@@ -14,9 +14,9 @@ $refungi_cart_count = 0;
 if ( class_exists( 'WooCommerce' ) && function_exists( 'WC' ) && WC()->cart ) {
 	$refungi_cart_count = (int) WC()->cart->get_cart_contents_count();
 }
-$refungi_is_box = function_exists( 'is_product' ) && is_product();
-$refungi_is_projet = is_page( array( 'notre-projet', 'ons-project', 'our-project', 'projet', 'project' ) );
-$refungi_is_visites = is_page( array( 'visites', 'bezoeken', 'visits', 'visites-guidees', 'guidedtours', 'rondleidingen' ) );
+$refungi_is_box = function_exists( 'is_product' ) && is_product() && ( ! function_exists( 'refungi_child_is_kit_product' ) || refungi_child_is_kit_product() );
+$refungi_is_projet = function_exists( 'refungi_child_is_projet_page' ) ? refungi_child_is_projet_page() : is_page( array( 'notre-projet', 'ons-project', 'our-project', 'projet', 'project' ) );
+$refungi_is_visites = function_exists( 'refungi_child_is_visites_page' ) ? refungi_child_is_visites_page() : is_page( array( 'visites-guidees', 'rondleidingen', 'guidedtours', 'guided-tours', 'bezoeken', 'visits' ) );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>

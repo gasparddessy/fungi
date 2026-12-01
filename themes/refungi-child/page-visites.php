@@ -2,10 +2,9 @@
 /**
  * Template Name: Refungi - Visites
  * Mockup visites.html offers (no EUR prices in the mockup; live Bookly
- * prices stay inside Bookly). Live engine is Bookly: page editor
- * content (Bookly shortcode) renders inside the booking card. The
- * mockup intake form is kept as a visual fallback only and never
- * simulates a booking (see assets/js/main.js).
+ * prices stay inside Bookly). Live engine is Bookly: when editor content
+ * contains a Bookly widget, only the Bookly widget block renders inside
+ * #reserver so legacy WPBakery sections never clutter the mockup layout.
  *
  * @package Refungi_Child
  */
@@ -16,8 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 while ( have_posts() ) :
 	the_post();
-	$has_editor_content = trim( get_the_content() ) !== '';
-	$endpoint = (string) apply_filters( 'refungi_child_visite_endpoint', '' );
+	$raw_content      = trim( (string) get_the_content() );
+	$rendered_content = '' !== $raw_content ? apply_filters( 'the_content', $raw_content ) : '';
+	$bookly_markup    = function_exists( 'refungi_child_extract_bookly_markup' ) ? refungi_child_extract_bookly_markup( $rendered_content ) : '';
+	$is_legacy        = function_exists( 'refungi_child_is_legacy_builder_content' ) ? refungi_child_is_legacy_builder_content( $rendered_content ) : false;
+	$endpoint         = (string) apply_filters( 'refungi_child_visite_endpoint', '' );
 ?>
 <section class="hero-img hero-img--blur hero-img--offset">
 	<div class="hero-img__bg" data-hero-parallax="0.1" aria-hidden="true">
@@ -67,9 +69,11 @@ while ( have_posts() ) :
 			<p class="t-text"><?php esc_html_e( 'Dites-nous la formule qui vous intéresse et quand vous aimeriez venir. On revient vers vous très vite. Tarification minimum pour 10 personnes.', 'refungi-child' ); ?></p>
 			<p class="t-text refungi-booking-note"><?php esc_html_e( 'Vous pouvez aussi écrire à', 'refungi-child' ); ?> <a href="mailto:hello@refungi.be">hello@refungi.be</a>.</p>
 		</div>
-		<?php if ( $has_editor_content ) : ?>
-			<div class="refungi-booking-content entry-content"><?php the_content(); ?></div>
-		<?php else : ?>
+		<?php if ( '' !== $bookly_markup ) : ?>
+			<div class="refungi-booking-content entry-content"><?php echo $bookly_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- verbatim Bookly widget markup from the_content. ?></div>
+		<?php elseif ( '' !== $rendered_content && ! $is_legacy ) : ?>
+			<div class="refungi-booking-content entry-content"><?php echo $rendered_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- filtered post content. ?></div>
+		<?php elseif ( '' !== $endpoint ) : ?>
 			<form class="booking__form" data-form="visite" data-endpoint="<?php echo esc_url( $endpoint ); ?>" novalidate>
 				<div class="fields">
 					<div class="field"><label class="visually-hidden" for="v-nom"><?php esc_html_e( 'Nom et prénom', 'refungi-child' ); ?></label><span class="field__control"><input id="v-nom" name="nom" type="text" placeholder="<?php esc_attr_e( 'Nom et prénom', 'refungi-child' ); ?>" autocomplete="name" required></span><span class="field__error"></span></div>
@@ -85,6 +89,11 @@ while ( have_posts() ) :
 					<p class="form-msg" data-msg aria-live="polite"></p>
 				</div>
 			</form>
+		<?php else : ?>
+			<div class="refungi-booking-email">
+				<p class="t-lead"><?php esc_html_e( 'Les réservations se font uniquement par e-mail via', 'refungi-child' ); ?> <a href="mailto:hello@refungi.be">hello@refungi.be</a>.</p>
+				<div class="actions"><a class="btn btn--primary" href="mailto:hello@refungi.be?subject=<?php echo esc_attr( rawurlencode( __( 'Réserver une visite', 'refungi-child' ) ) ); ?>"><?php esc_html_e( 'Écrire à hello@refungi.be', 'refungi-child' ); ?></a></div>
+			</div>
 		<?php endif; ?>
 	</div>
 </section>

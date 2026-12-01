@@ -30,7 +30,7 @@ while ( have_posts() ) :
 	else :
 		?>
 		<div class="container page-top">
-			<article class="legal refugi-entry entry-content">
+			<article class="legal refungi-entry entry-content">
 				<h1 class="t-l"><?php the_title(); ?></h1>
 				<?php the_content(); ?>
 			</article>
