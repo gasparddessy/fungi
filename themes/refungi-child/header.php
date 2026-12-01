@@ -25,7 +25,7 @@ $refungi_is_visites = function_exists( 'refungi_child_is_visites_page' ) ? refun
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php wp_head(); ?>
 </head>
-<body <?php body_class( 'refungi-page' ); ?>>
+<body <?php body_class( $refungi_is_visites ? 'refungi-page refungi-visites' : 'refungi-page' ); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#contenu"><?php esc_html_e( 'Aller au contenu', 'refungi-child' ); ?></a>
 

@@ -1,0 +1,299 @@
+/* Visites #reserver card. Loaded last and again in the footer so it
+   beats Bridge and Bookly late CSS. Bookly markup is not shown. */
+
+body.refungi-visites .bookly-css-root,
+body.refungi-visites .bookly-form,
+body.refungi-visites .bookly-box,
+body.refungi-visites [class*="bookly-"],
+body.refungi-page #reserver .bookly-css-root,
+body.refungi-page #reserver .bookly-form,
+body.refungi-page #reserver .bookly-box,
+body.refungi-page #reserver .refungi-booking-content,
+body.refungi-page #reserver .refungi-booking-email,
+body.refungi-page #reserver .refungi-booking-note {
+	display: none !important;
+}
+
+body.refungi-page #reserver {
+	max-width: 100% !important;
+	overflow-x: clip;
+}
+
+body.refungi-page #reserver .booking {
+	display: grid !important;
+	grid-template-columns: minmax(0, 340px) minmax(0, 632px) !important;
+	justify-content: space-between !important;
+	gap: 48px !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
+	box-sizing: border-box !important;
+	padding: 84px clamp(28px, 7.9vw, 120px) 84px clamp(28px, 6.6vw, 100px) !important;
+	border-radius: 32px !important;
+	background: #f6f6f7 !important;
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	box-shadow: none !important;
+	float: none !important;
+}
+
+body.refungi-page #reserver .booking__intro,
+body.refungi-page #reserver .booking__form,
+body.refungi-page #reserver .booking__success,
+body.refungi-page #reserver .fields,
+body.refungi-page #reserver .field,
+body.refungi-page #reserver .field__control,
+body.refungi-page #reserver .form-actions {
+	min-width: 0 !important;
+	max-width: 100% !important;
+	box-sizing: border-box !important;
+	float: none !important;
+}
+
+body.refungi-page #reserver .booking__intro .t-l,
+body.refungi-page #reserver #booking-title {
+	max-width: 254px !important;
+	margin: 0 !important;
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-weight: 700 !important;
+	font-size: clamp(32px, 2.95vw, 44px) !important;
+	line-height: 1.06 !important;
+	letter-spacing: -0.015em !important;
+	text-transform: none !important;
+	background: transparent !important;
+}
+
+body.refungi-page #reserver .booking__intro .t-text {
+	margin: 24px 0 0 !important;
+	color: rgba(45, 25, 24, 0.72) !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 15px !important;
+	font-weight: 400 !important;
+	line-height: 1.6 !important;
+	text-transform: none !important;
+}
+
+body.refungi-page #reserver .fields {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	column-gap: 32px !important;
+	row-gap: 43px !important;
+	width: 100% !important;
+}
+
+body.refungi-page #reserver .field--full {
+	grid-column: 1 / -1 !important;
+}
+
+body.refungi-page #reserver .field input,
+body.refungi-page #reserver .field textarea {
+	display: block !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 0 16px !important;
+	border: 0 !important;
+	border-bottom: 1px solid #2d1918 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 15px !important;
+	font-weight: 400 !important;
+	line-height: 1.6 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	outline: none !important;
+	-webkit-appearance: none !important;
+	appearance: none !important;
+}
+
+body.refungi-page #reserver .field textarea {
+	height: 96px !important;
+	min-height: 96px !important;
+	resize: none !important;
+}
+
+body.refungi-page #reserver .field input::placeholder,
+body.refungi-page #reserver .field textarea::placeholder {
+	color: rgba(45, 25, 24, 0.48) !important;
+	opacity: 1 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	text-transform: none !important;
+}
+
+body.refungi-page #reserver .field__control {
+	position: relative !important;
+	display: block !important;
+}
+
+body.refungi-page #reserver .field__control::after {
+	content: "" !important;
+	position: absolute !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	height: 2px !important;
+	background: #2d1918 !important;
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform .6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.refungi-page #reserver .field:focus-within .field__control::after {
+	transform: scaleX(1);
+}
+
+body.refungi-page #reserver .field.has-error input,
+body.refungi-page #reserver .field.has-error textarea {
+	border-bottom-color: #b3261e !important;
+}
+
+body.refungi-page #reserver .field.has-error .field__control::after {
+	background: #b3261e !important;
+}
+
+body.refungi-page #reserver .field__error {
+	display: block !important;
+	margin-top: 6px !important;
+	color: #b3261e !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 12px !important;
+	line-height: 1.4 !important;
+}
+
+body.refungi-page #reserver .field__error:empty {
+	display: none !important;
+}
+
+body.refungi-page #reserver .form-actions {
+	display: flex !important;
+	align-items: center !important;
+	flex-wrap: wrap !important;
+	gap: 16px !important;
+	margin-top: 32px !important;
+}
+
+body.refungi-page #reserver .booking button.btn,
+body.refungi-page #reserver .booking button.btn.btn--primary {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: auto !important;
+	max-width: 100% !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 15px 26px !important;
+	border: 1.25px solid #2d1918 !important;
+	border-radius: 999px !important;
+	background: #2d1918 !important;
+	box-shadow: none !important;
+	color: #fff !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	line-height: 1 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	text-decoration: none !important;
+	white-space: nowrap !important;
+	cursor: pointer !important;
+	float: none !important;
+}
+
+body.refungi-page #reserver .booking button.btn:hover,
+body.refungi-page #reserver .booking button.btn:focus,
+body.refungi-page #reserver .booking button.btn.btn--primary:hover,
+body.refungi-page #reserver .booking button.btn.btn--primary:focus {
+	background: #2d1918 !important;
+	color: #fff !important;
+	border-color: #2d1918 !important;
+}
+
+body.refungi-page #reserver .form-msg {
+	margin: 0 !important;
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 13px !important;
+	line-height: 1.5 !important;
+}
+
+body.refungi-page #reserver .form-msg.is-error {
+	color: #b3261e !important;
+	font-weight: 400 !important;
+}
+
+body.refungi-page #reserver .booking__success,
+body.refungi-page #reserver .success {
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: flex-start !important;
+	gap: 16px !important;
+	grid-column: 2 !important;
+	align-self: center !important;
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
+body.refungi-page #reserver .booking__success .t-m {
+	color: #2d1918 !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-weight: 700 !important;
+	text-transform: none !important;
+}
+
+body.refungi-page #reserver .booking__success .t-text {
+	margin: 0 !important;
+	color: rgba(45, 25, 24, 0.72) !important;
+	font-size: 15px !important;
+	line-height: 1.6 !important;
+}
+
+@media (max-width: 1080px) {
+	body.refungi-page #reserver .booking {
+		grid-template-columns: minmax(0, 1fr) !important;
+		padding: 56px 48px !important;
+	}
+	body.refungi-page #reserver .booking__success,
+	body.refungi-page #reserver .success {
+		grid-column: 1 !important;
+	}
+}
+
+@media (max-width: 768px) {
+	body.refungi-page #reserver .booking {
+		grid-template-columns: minmax(0, 1fr) !important;
+		padding: 40px 24px !important;
+		gap: 32px !important;
+	}
+	body.refungi-page #reserver .booking__intro .t-l,
+	body.refungi-page #reserver #booking-title {
+		max-width: none !important;
+	}
+	body.refungi-page #reserver .fields {
+		grid-template-columns: minmax(0, 1fr) !important;
+		row-gap: 32px !important;
+	}
+	body.refungi-page #reserver .booking__success,
+	body.refungi-page #reserver .success {
+		grid-column: 1 !important;
+	}
+}
+
+@media (max-width: 375px) {
+	body.refungi-page #reserver .booking {
+		grid-template-columns: minmax(0, 1fr) !important;
+		padding: 32px 16px !important;
+		gap: 28px !important;
+		border-radius: 24px !important;
+	}
+	body.refungi-page #reserver .booking button.btn,
+	body.refungi-page #reserver .booking button.btn.btn--primary {
+		white-space: normal !important;
+		text-align: center !important;
+	}
+}

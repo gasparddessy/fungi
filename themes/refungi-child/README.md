@@ -18,8 +18,9 @@ the visual rollback is re-activating Bridge Child.
 - `header.php`, `footer.php`: mockup chrome, WPML footer switcher.
 - `front-page.php`, `page-notre-projet.php`, `page-visites.php`
   (plus slug aliases for the live translated Visites pages): mockup
-  pages. Visites renders Bookly/editor content; Visites prices
-  stay in Bookly. `page.php` sends WooCommerce cart, checkout and
+  pages. Visites shows the mockup request form (wp_mail to
+  hello@refungi.be). Bookly stays installed and is not the public
+  card. `page.php` sends WooCommerce cart, checkout and
   account pages to a wide commerce layout, never the 760px legal
   column, and the mockup button reset / no-vt link interceptor are
   disabled or narrowed there.
