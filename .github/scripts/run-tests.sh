@@ -885,8 +885,10 @@ if grep -R -n -E 'BEGIN (OPENSSH|RSA|EC|OPENSSH) PRIVATE KEY' \
 fi
 
 if command -v php >/dev/null 2>&1; then
-	php -l themes/refungi-child/functions.php >/dev/null
-	php -l plugins/refungi-custom/refungi-custom.php >/dev/null
+	while IFS= read -r -d '' php_file; do
+		php -l "$php_file" >/dev/null
+		pass=$((pass + 1))
+	done < <(find themes/refungi-child plugins/refungi-custom -name '*.php' -print0)
 fi
 
 echo "Passed ${pass} deploy guard checks."
