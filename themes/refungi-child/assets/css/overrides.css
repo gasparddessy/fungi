@@ -1,5 +1,8 @@
 /**
  * Refungi presentation overrides.
+ * Loaded last (see inc/enqueue.php). Keep only small, deliberate fixes
+ * here; the mockup design lives in assets/css/style.css and the
+ * WooCommerce visual layer in assets/css/woocommerce.css.
  *
  * prod hero still says PERMAFUNGI.
  * Page-builder copy and media files live on the server, not in this stylesheet.

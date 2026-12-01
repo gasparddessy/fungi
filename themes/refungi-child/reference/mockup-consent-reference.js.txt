@@ -1,0 +1,130 @@
+/* REFERENCE ONLY - DO NOT ENQUEUE in v1.
+   Mockup cookie banner (GA_ID empty). Live site keeps its existing
+   single cookie banner; two banners would conflict. Revisit only
+   with a consent-mode decision and a real GA4 ID.
+*/
+/* ==========================================================================
+   REFUNGI — Bannière cookies & Google Analytics
+
+   Pour activer Google Analytics : coller l'identifiant de mesure GA4
+   (il commence par « G- ») dans GA_ID ci-dessous. Voir le README.
+
+   - Rien n'est chargé chez Google tant que le visiteur n'a pas accepté.
+   - « Refuser » est aussi simple qu'« Accepter » (exigence RGPD / APD).
+   - Le choix est gardé 6 mois, puis la question est reposée.
+   - Le lien « Cookies » du footer rouvre la bannière à tout moment.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var GA_ID = '';                 // ex. 'G-AB12CD34EF'
+  var KEY = 'refungi-consent';
+  var MAX_AGE = 1000 * 60 * 60 * 24 * 182;   // 6 mois
+
+  var R = (window.Refungi = window.Refungi || {});
+  var t = R.t || function (s) { return s; };
+  var banner = null;
+
+  function read() {
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return c && Date.now() - c.date < MAX_AGE ? c.value : null;
+    } catch (e) { return null; }
+  }
+  function write(value) {
+    try { localStorage.setItem(KEY, JSON.stringify({ value: value, date: Date.now() })); } catch (e) {}
+  }
+
+  /* ---------------- Google Analytics ---------------- */
+  function loadAnalytics() {
+    if (!GA_ID || window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+  }
+
+  function clearAnalytics() {
+    if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' });
+    var host = location.hostname.split('.');
+    var domains = ['', location.hostname];
+    if (host.length > 1) domains.push('.' + host.slice(-2).join('.'));
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^_ga/.test(name)) return;
+      domains.forEach(function (d) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+
+  // Événements envoyés par le panier (ajout, commande…), seulement avec accord
+  R.flushTracking = function () {
+    var q = R.trackQueue || [];
+    if (read() !== 'granted' || !window.gtag) { if (read() === 'denied') q.length = 0; return; }
+    while (q.length) { var ev = q.shift(); window.gtag('event', ev[0], ev[1]); }
+  };
+
+  /* ---------------- Bannière ---------------- */
+  function choose(value) {
+    write(value);
+    if (value === 'granted') loadAnalytics(); else clearAnalytics();
+    R.flushTracking();
+    hide();
+  }
+
+  function build() {
+    banner = document.createElement('section');
+    banner.className = 'cookie-banner';
+    banner.setAttribute('aria-label', t('Cookies'));
+    banner.innerHTML =
+      '<p class="cookie-banner__title">' + t('On peut compter les visites ?') + '</p>' +
+      '<p class="t-small cookie-banner__text">' +
+        t('Avec ton accord, Google Analytics nous aide à voir quelles pages sont lues, pour améliorer le site. Rien n’est activé sans ton feu vert, et tu peux changer d’avis à tout moment via « Cookies » en bas de page.') +
+        ' <a href="mentions-legales.html#cookies">' + t('En savoir plus') + '</a>' +
+      '</p>' +
+      '<div class="cookie-banner__actions">' +
+        '<button class="btn btn--outline" type="button" data-consent="denied">' + t('Refuser') + '</button>' +
+        '<button class="btn btn--outline" type="button" data-consent="granted">' + t('Accepter') + '</button>' +
+      '</div>';
+    banner.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-consent]');
+      if (b) choose(b.getAttribute('data-consent'));
+      if (e.target.closest('[data-todo]')) e.preventDefault();
+    });
+    document.body.appendChild(banner);
+  }
+
+  function show() {
+    if (!banner) build();
+    banner.hidden = false;
+    requestAnimationFrame(function () { banner.classList.add('is-visible'); });
+  }
+  function hide() {
+    if (!banner) return;
+    banner.classList.remove('is-visible');
+    setTimeout(function () { banner.hidden = true; }, 400);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cookie-settings]')) {
+      e.preventDefault();
+      show();
+      var first = banner.querySelector('[data-consent]');
+      if (first) first.focus({ preventScroll: true });
+    }
+  });
+
+  var choice = read();
+  if (choice === 'granted') loadAnalytics();
+  if (!choice) show();
+  R.flushTracking();
+})();

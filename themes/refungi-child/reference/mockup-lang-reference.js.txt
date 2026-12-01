@@ -1,0 +1,60 @@
+/* REFERENCE ONLY - DO NOT ENQUEUE - DO NOT LOAD LIVE.
+   Mockup first-visit language redirect. WPML owns FR/NL/EN URLs;
+   a redirect here could hit bots/crawlers and Stripe/bpost return URLs.
+*/
+/* ==========================================================================
+   REFUNGI — Langue du visiteur
+   Chargé tout en haut de chaque page (sans defer) pour rediriger avant
+   l'affichage.
+
+   - Si le visiteur a déjà choisi une langue (sélecteur du footer),
+     on la respecte.
+   - Sinon, on prend la première langue de son navigateur parmi FR / NL / EN
+     (anglais pour toutes les autres).
+   - On ne redirige qu'à l'arrivée sur le site (lien externe, favori, Google),
+     jamais pendant la navigation interne, et jamais les robots des moteurs
+     de recherche (pour qu'ils indexent chaque langue).
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var LANGS = ['fr', 'nl', 'en'];
+  var FALLBACK = 'en';
+  var KEY = 'refungi-lang';
+  var html = document.documentElement;
+  var current = (html.lang || 'fr').slice(0, 2);
+
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function save(l) { try { localStorage.setItem(KEY, l); } catch (e) {} }
+
+  // Un clic sur le sélecteur de langue mémorise le choix
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-lang-link]');
+    if (a) save(a.getAttribute('lang'));
+  });
+
+  if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;
+
+  var internal = false;
+  try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  if (internal) return;
+
+  var want = saved();
+  if (LANGS.indexOf(want) === -1) {
+    want = null;
+    var prefs = navigator.languages || [navigator.language || ''];
+    for (var i = 0; i < prefs.length && !want; i++) {
+      var p = String(prefs[i] || '').slice(0, 2).toLowerCase();
+      if (LANGS.indexOf(p) !== -1) want = p;
+    }
+    want = want || FALLBACK;
+  }
+  if (want === current) return;
+
+  var root = new URL(html.getAttribute('data-root') || './', location.href);
+  var page = location.pathname.split('/').pop() || 'index.html';
+  var target = new URL((want === LANGS[0] ? '' : want + '/') + page, root);
+  target.search = location.search;
+  target.hash = location.hash;
+  location.replace(target.href);
+})();

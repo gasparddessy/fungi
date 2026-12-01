@@ -1,0 +1,174 @@
+/* REFERENCE ONLY - DO NOT ENQUEUE.
+   Mockup JS translation dictionary. Live JS strings go through
+   assets/js/i18n.js + WPML String Translation; FR/NL/EN strings are
+   also in docs/traductions-fr-nl-en.csv.
+*/
+/* ==========================================================================
+   REFUNGI — Textes de l'interface créés en JavaScript (panier, formulaires,
+   menu, bannière cookies), en néerlandais et en anglais.
+   Le texte français sert de clé : Refungi.t('Ton panier est vide.')
+   Les {mots} entre accolades sont remplacés par une valeur.
+   Les textes des pages HTML, eux, sont dans tools/i18n/*.json.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var D = {
+    nl: {
+      // Panier
+      'La box à pleurotes': 'De oesterzwammenbox',
+      'Marc de café collecté à Bruxelles': 'Koffiedik ingezameld in Brussel',
+      'Livraison par la poste': 'Levering met de post',
+      'Retrait à la ferme': 'Afhalen op de kwekerij',
+      'On prépare ta box à la ferme, puis elle part par la poste. Le suivi d’envoi arrive par e-mail.':
+        'We maken je box klaar op de kwekerij en versturen hem met de post. Je krijgt de track-and-trace per e-mail.',
+      'On t’écrit dès que ta box est prête, avec l’adresse de la ferme et les horaires de retrait.':
+        'We mailen je zodra je box klaar is, met het adres van de kwekerij en de afhaaluren.',
+      'Gratuit': 'Gratis',
+      '{price} / pièce': '{price} / stuk',
+      'Quantité : {n}': 'Aantal: {n}',
+      'Quantité': 'Aantal',
+      'Retirer du panier': 'Uit mandje verwijderen',
+      'Une de moins': 'Eén minder',
+      'Une de plus': 'Eén meer',
+      'Retirer': 'Verwijderen',
+      'Mon panier': 'Mijn mandje',
+      'Mon panier, {n} article': 'Mijn mandje, {n} artikel',
+      'Mon panier, {n} articles': 'Mijn mandje, {n} artikelen',
+      '{n} article': '{n} artikel',
+      '{n} articles': '{n} artikelen',
+      'Fermer le panier': 'Mandje sluiten',
+      'Ton panier est vide.': 'Je mandje is leeg.',
+      'Une box, un peu d’eau, et des pleurotes dans une douzaine de jours.':
+        'Een box, een beetje water, en oesterzwammen binnen een twaalftal dagen.',
+      'Découvrir notre box': 'Ontdek onze box',
+      'Sous-total': 'Subtotaal',
+      'Envoi par la poste en Belgique ({price}) ou retrait gratuit à la ferme : tu choisis à l’étape suivante.':
+        'Verzending met de post in België ({price}) of gratis afhalen op de kwekerij: je kiest in de volgende stap.',
+      'Commander': 'Bestellen',
+      'Voir le panier': 'Bekijk mandje',
+      'Ajouté au panier': 'In je mandje',
+      'Il manque quelques infos : regarde les champs en rouge.': 'Er ontbreken nog gegevens: kijk naar de rode velden.',
+      'Paiement en cours…': 'Bezig met betalen…',
+      'Aucune commande en cours.': 'Geen lopende bestelling.',
+      'Ton panier t’attend, ou découvre la box à pleurotes.': 'Je mandje wacht op je, of ontdek de oesterzwammenbox.',
+      'Découvrir la box': 'Ontdek de box',
+      'Merci, {name}\u00a0!': 'Bedankt, {name}!',
+      'Merci !': 'Bedankt!',
+      'Ta commande {id} est enregistrée.': 'Je bestelling {id} is geregistreerd.',
+      'Ta commande {id} est confirmée. Un récapitulatif part vers {email}.':
+        'Je bestelling {id} is bevestigd. Er gaat een overzicht naar {email}.',
+      'Réception': 'Ontvangst',
+      'Adresse': 'Adres',
+      'Paiement': 'Betaling',
+      // Menu, galerie, formulaires
+      'Panier': 'Mandje',
+      'Des pleurotes cultivées sur le marc de café de Bruxelles.': 'Oesterzwammen gekweekt op Brussels koffiedik.',
+      'Fermer le menu': 'Menu sluiten',
+      'Ouvrir le menu': 'Menu openen',
+      'Afficher : {alt}': 'Toon: {alt}',
+      'Merci de cocher cette case pour continuer.': 'Vink dit vakje aan om verder te gaan.',
+      'Ce champ est requis.': 'Dit veld is verplicht.',
+      'Cette adresse e-mail semble incorrecte.': 'Dit e-mailadres lijkt niet te kloppen.',
+      'Format incorrect.': 'Ongeldig formaat.',
+      'Au moins {n}.': 'Minstens {n}.',
+      'Envoi…': 'Versturen…',
+      'Merci, c’est noté !': 'Bedankt, genoteerd!',
+      'On revient vers vous très vite pour caler la date de votre visite.':
+        'We nemen snel contact met je op om de datum van je bezoek vast te leggen.',
+      'Oups, l’envoi n’a pas marché. Réessayez dans un instant.': 'Oeps, het versturen is mislukt. Probeer het zo meteen opnieuw.',
+      // Bannière cookies
+      'Cookies': 'Cookies',
+      'On peut compter les visites ?': 'Mogen we bezoeken tellen?',
+      'Avec ton accord, Google Analytics nous aide à voir quelles pages sont lues, pour améliorer le site. Rien n’est activé sans ton feu vert, et tu peux changer d’avis à tout moment via « Cookies » en bas de page.':
+        'Met je toestemming helpt Google Analytics ons te zien welke pagina’s gelezen worden, zodat we de site kunnen verbeteren. Niets wordt geactiveerd zonder je groen licht, en je kunt op elk moment van gedacht veranderen via ‘Cookies’ onderaan de pagina.',
+      'En savoir plus': 'Meer weten',
+      'Refuser': 'Weigeren',
+      'Accepter': 'Aanvaarden'
+    },
+    en: {
+      // Basket
+      'La box à pleurotes': 'The oyster mushroom box',
+      'Marc de café collecté à Bruxelles': 'Coffee grounds collected in Brussels',
+      'Livraison par la poste': 'Postal delivery',
+      'Retrait à la ferme': 'Collect from the farm',
+      'On prépare ta box à la ferme, puis elle part par la poste. Le suivi d’envoi arrive par e-mail.':
+        'We prepare your box at the farm, then it goes out by post. Tracking details arrive by email.',
+      'On t’écrit dès que ta box est prête, avec l’adresse de la ferme et les horaires de retrait.':
+        'We’ll email you as soon as your box is ready, with the farm’s address and collection times.',
+      'Gratuit': 'Free',
+      '{price} / pièce': '{price} each',
+      'Quantité : {n}': 'Quantity: {n}',
+      'Quantité': 'Quantity',
+      'Retirer du panier': 'Remove from basket',
+      'Une de moins': 'One fewer',
+      'Une de plus': 'One more',
+      'Retirer': 'Remove',
+      'Mon panier': 'My basket',
+      'Mon panier, {n} article': 'My basket, {n} item',
+      'Mon panier, {n} articles': 'My basket, {n} items',
+      '{n} article': '{n} item',
+      '{n} articles': '{n} items',
+      'Fermer le panier': 'Close basket',
+      'Ton panier est vide.': 'Your basket is empty.',
+      'Une box, un peu d’eau, et des pleurotes dans une douzaine de jours.':
+        'A box, a little water, and oyster mushrooms in about twelve days.',
+      'Découvrir notre box': 'Discover our box',
+      'Sous-total': 'Subtotal',
+      'Envoi par la poste en Belgique ({price}) ou retrait gratuit à la ferme : tu choisis à l’étape suivante.':
+        'Postal delivery in Belgium ({price}) or free collection from the farm: you choose at the next step.',
+      'Commander': 'Checkout',
+      'Voir le panier': 'View basket',
+      'Ajouté au panier': 'Added to basket',
+      'Il manque quelques infos : regarde les champs en rouge.': 'Some details are missing: check the fields in red.',
+      'Paiement en cours…': 'Processing payment…',
+      'Aucune commande en cours.': 'No order in progress.',
+      'Ton panier t’attend, ou découvre la box à pleurotes.': 'Your basket is waiting, or discover the oyster mushroom box.',
+      'Découvrir la box': 'Discover the box',
+      'Merci, {name}\u00a0!': 'Thank you, {name}!',
+      'Merci !': 'Thank you!',
+      'Ta commande {id} est enregistrée.': 'Your order {id} has been recorded.',
+      'Ta commande {id} est confirmée. Un récapitulatif part vers {email}.':
+        'Your order {id} is confirmed. A summary is on its way to {email}.',
+      'Réception': 'Delivery',
+      'Adresse': 'Address',
+      'Paiement': 'Payment',
+      // Menu, gallery, forms
+      'Panier': 'Basket',
+      'Des pleurotes cultivées sur le marc de café de Bruxelles.': 'Oyster mushrooms grown on Brussels coffee grounds.',
+      'Fermer le menu': 'Close menu',
+      'Ouvrir le menu': 'Open menu',
+      'Afficher : {alt}': 'Show: {alt}',
+      'Merci de cocher cette case pour continuer.': 'Please tick this box to continue.',
+      'Ce champ est requis.': 'This field is required.',
+      'Cette adresse e-mail semble incorrecte.': 'This email address doesn’t look right.',
+      'Format incorrect.': 'Invalid format.',
+      'Au moins {n}.': 'At least {n}.',
+      'Envoi…': 'Sending…',
+      'Merci, c’est noté !': 'Thank you, we’ve got it!',
+      'On revient vers vous très vite pour caler la date de votre visite.':
+        'We’ll get back to you very soon to set the date of your visit.',
+      'Oups, l’envoi n’a pas marché. Réessayez dans un instant.': 'Oops, sending failed. Please try again in a moment.',
+      // Cookie banner
+      'Cookies': 'Cookies',
+      'On peut compter les visites ?': 'Can we count visits?',
+      'Avec ton accord, Google Analytics nous aide à voir quelles pages sont lues, pour améliorer le site. Rien n’est activé sans ton feu vert, et tu peux changer d’avis à tout moment via « Cookies » en bas de page.':
+        'With your consent, Google Analytics helps us see which pages are read, so we can improve the site. Nothing is switched on without your go-ahead, and you can change your mind at any time via ‘Cookies’ at the bottom of the page.',
+      'En savoir plus': 'Learn more',
+      'Refuser': 'Decline',
+      'Accepter': 'Accept'
+    }
+  };
+
+  var html = document.documentElement;
+  var lang = (html.lang || 'fr').slice(0, 2);
+  var R = (window.Refungi = window.Refungi || {});
+  R.lang = lang;
+  R.root = html.getAttribute('data-root') || '';
+  R.locale = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-IE' }[lang] || 'fr-BE';
+  R.t = function (s, vars) {
+    var out = (D[lang] && D[lang][s]) || s;
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    return out;
+  };
+})();

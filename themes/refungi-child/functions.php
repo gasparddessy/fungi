@@ -2,6 +2,13 @@
 /**
  * Refungi child theme.
  *
+ * Mockup preparation (Dimitri design): header/footer, home, Notre
+ * projet, Visites and La box templates plus a visual WooCommerce layer.
+ * The theme is not activated by deploying it; production keeps its
+ * currently active theme until an explicit switch (see repo README).
+ * Live prices, bpost shipping and Stripe/bank-transfer payments are
+ * never changed by this theme code.
+ *
  * @package Refungi_Child
  */
 
@@ -9,51 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Enqueue Bridge's styles, then this theme's stylesheet and overrides.
- *
- * Bridge's style.css is only the WordPress theme header. The CSS that actually
- * styles the site is css/stylesheet.min.css. Bridge registers that file during
- * wp_enqueue_scripts at the default priority, so this runs later and prints
- * after it. The child theme directory stays refungi-child.
- */
-function refungi_child_enqueue_styles() {
-	$theme          = wp_get_theme();
-	$parent         = $theme->parent();
-	$parent_version = ( $parent instanceof WP_Theme ) ? $parent->get( 'Version' ) : null;
-	$deps           = array();
-
-	wp_enqueue_style(
-		'refungi-parent-style',
-		get_template_directory_uri() . '/style.css',
-		array(),
-		$parent_version
-	);
-	$deps[] = 'refungi-parent-style';
-
-	$bridge_main = refungi_child_enqueue_bridge_stylesheet( $parent_version );
-	if ( $bridge_main !== '' ) {
-		$deps[] = $bridge_main;
-	}
-
-	wp_enqueue_style(
-		'refungi-child-style',
-		get_stylesheet_uri(),
-		$deps,
-		$theme->get( 'Version' )
-	);
-
-	$overrides_path = get_stylesheet_directory() . '/assets/css/overrides.css';
-	$overrides_ver  = file_exists( $overrides_path ) ? (string) filemtime( $overrides_path ) : $theme->get( 'Version' );
-
-	wp_enqueue_style(
-		'refungi-child-overrides',
-		get_stylesheet_directory_uri() . '/assets/css/overrides.css',
-		array( 'refungi-child-style' ),
-		$overrides_ver
-	);
-}
-add_action( 'wp_enqueue_scripts', 'refungi_child_enqueue_styles', 20 );
+require_once get_stylesheet_directory() . '/inc/setup.php';
+require_once get_stylesheet_directory() . '/inc/template-tags.php';
+require_once get_stylesheet_directory() . '/inc/enqueue.php';
+require_once get_stylesheet_directory() . '/inc/woocommerce.php';
 
 /**
  * Enqueue Bridge's compiled stylesheet once.
