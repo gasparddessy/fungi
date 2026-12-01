@@ -42,10 +42,10 @@ body.admin-bar .site-header { top: 32px; }
 .js .hero-home [data-reveal],
 .js .hero-img [data-reveal],
 .js .product [data-reveal] {
-	opacity: 1;
+	opacity: 1 !important;
 	translate: none;
-	transform: none;
-	animation: none;
+	transform: none !important;
+	animation: none !important;
 }
 .js .product [data-reveal="media"] > img,
 .js .product [data-reveal="media"] .media > img {
@@ -53,8 +53,7 @@ body.admin-bar .site-header { top: 32px; }
 }
 
 /* Override Bridge dynamic typography & colors (Raleway, Source Sans Pro,
-   #fff h3 headings, #779b2b / #c5d8a7 links, 17px paragraphs). Kept
-   un-!important so inline white hero/overlay colors stay intact. */
+   #fff h3 headings, #779b2b / #c5d8a7 links, 17px paragraphs). */
 body.refungi-page {
 	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
 	font-size: 15px;
@@ -67,22 +66,55 @@ body.refungi-page h2,
 body.refungi-page h3,
 body.refungi-page h4,
 body.refungi-page h5,
-body.refungi-page h6 {
-	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
-	color: var(--marc);
+body.refungi-page h6,
+body.refungi-page .how__title,
+body.refungi-page .step-card h3,
+body.refungi-page .duo__item h3,
+body.refungi-page .offer__title,
+body.refungi-page .acc-head,
+body.refungi-page .faq h3,
+body.refungi-page .faq .acc-head {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	color: var(--marc) !important;
+	text-transform: none !important;
 	letter-spacing: normal;
 }
 body.refungi-page h1.t-xl,
-body.refungi-page .t-xl { font-size: var(--fs-xl); line-height: 1; letter-spacing: -0.02em; font-weight: 700; }
-body.refungi-page .t-manifeste { font-size: var(--fs-manifeste); line-height: 1.06; letter-spacing: -0.015em; font-weight: 700; }
-body.refungi-page .t-l { font-size: var(--fs-l); line-height: 1.06; letter-spacing: -0.015em; font-weight: 700; }
-body.refungi-page .t-l2 { font-size: var(--fs-l2); line-height: 1.12; letter-spacing: -0.01em; font-weight: 700; }
-body.refungi-page .t-m { font-size: var(--fs-m); line-height: 1.12; letter-spacing: -0.01em; font-weight: 700; }
-body.refungi-page .t-s { font-size: var(--fs-s); line-height: 1.2; letter-spacing: -0.005em; font-weight: 700; }
-body.refungi-page .how__title { font-size: 18px; line-height: 1; letter-spacing: -0.02em; font-weight: 700; }
-body.refungi-page .step-card h3 { font-size: 16px; line-height: 1.2; letter-spacing: -0.005em; font-weight: 700; }
+body.refungi-page .t-xl { font-size: var(--fs-xl); line-height: 1; letter-spacing: -0.02em !important; font-weight: 700; }
+body.refungi-page .t-manifeste { font-size: var(--fs-manifeste); line-height: 1.06; letter-spacing: -0.015em !important; font-weight: 700; }
+body.refungi-page .t-l { font-size: var(--fs-l); line-height: 1.06; letter-spacing: -0.015em !important; font-weight: 700; }
+body.refungi-page .t-l2 { font-size: var(--fs-l2); line-height: 1.12; letter-spacing: -0.01em !important; font-weight: 700; }
+body.refungi-page .t-m { font-size: var(--fs-m); line-height: 1.12; letter-spacing: -0.01em !important; font-weight: 700; }
+body.refungi-page .t-s { font-size: var(--fs-s); line-height: 1.2; letter-spacing: -0.005em !important; font-weight: 700; }
+body.refungi-page .how__title { font-size: 18px; line-height: 1; letter-spacing: -0.02em !important; font-weight: 700; }
+body.refungi-page .step-card h3 { font-size: 16px; line-height: 1.2; letter-spacing: -0.005em !important; font-weight: 700; }
 body.refungi-page .grow .step-card h3 { font-size: 18px; }
-body.refungi-page .faq h3 { font: inherit; color: inherit; }
+body.refungi-page .acc-head { background: transparent !important; }
+
+/* Dark sections: keep white headings/links over Bridge late CSS */
+body.refungi-page .site-footer h1,
+body.refungi-page .site-footer h2,
+body.refungi-page .site-footer h3,
+body.refungi-page .site-footer h4,
+body.refungi-page .site-footer h5,
+body.refungi-page .site-footer h6 { color: #fff !important; }
+body.refungi-page .fullbleed__title,
+body.refungi-page .fullbleed__title h1,
+body.refungi-page .fullbleed__title h2,
+body.refungi-page .fullbleed__title h3,
+body.refungi-page .fullbleed__title p { color: #fff !important; }
+
+/* Container width: beat Bridge .container overrides (not .fullbleed) */
+body.refungi-page .container,
+body.refungi-page section.container,
+body.refungi-page .faq.container,
+body.refungi-page .site-footer .container {
+	width: 100% !important;
+	max-width: calc(var(--container) + 2 * var(--gutter)) !important;
+	margin-inline: auto !important;
+	padding-inline: var(--gutter) !important;
+	box-sizing: border-box;
+}
 body.refungi-page p { font-size: 15px; line-height: 1.6; color: inherit; }
 body.refungi-page p.t-lead { font-size: var(--fs-lead); line-height: 1.5; color: var(--t72); }
 body.refungi-page p.t-text { font-size: 15px; line-height: 1.6; color: var(--t72); }
@@ -91,8 +123,6 @@ body.refungi-page .step-card p { font-size: 13px; color: var(--t72); }
 body.refungi-page .grow .step-card p { font-size: 14px; line-height: 1.65; color: var(--t72); }
 body.refungi-page .offer__ideal { font-size: 13px; color: var(--marc); }
 body.refungi-page .hero-home__title { font-size: clamp(22px, 2.02vw, 30.45px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; color: var(--marc); }
-body.refungi-page .fullbleed__title,
-body.refungi-page .fullbleed__title p { color: #fff; }
 body.refungi-page .fullbleed__title p.t-xl { font-size: var(--fs-xl); line-height: 1; letter-spacing: -0.02em; }
 body.refungi-page .did-you-know__label { font-size: 18px; line-height: 1.4; font-weight: 700; }
 body.refungi-page .life__text .t-text { color: var(--t56); }
@@ -125,9 +155,14 @@ body.refungi-page .site-footer__brand p { color: rgba(255, 255, 255, 0.64); }
 body.refungi-page .site-footer__brand .site-footer__note { font-size: 12px; color: rgba(255, 255, 255, 0.42); }
 body.refungi-page .site-footer__bio p { font-size: 10px; line-height: 1; color: rgba(255, 255, 255, 0.64); }
 body.refungi-page .site-footer__bottom { font-size: 13px; color: rgba(255, 255, 255, 0.56); }
-body.refungi-page .site-footer__bottom a:hover { color: #fff; }
-body.refungi-page .site-footer__address a { color: #fff; }
+body.refungi-page .site-footer a,
+body.refungi-page .site-footer__bottom a,
+body.refungi-page .site-footer__links a { color: #fff !important; }
+body.refungi-page .site-footer__bottom a:hover,
+body.refungi-page .site-footer__links a:hover { color: #fff !important; text-decoration: underline; opacity: 0.92; }
+body.refungi-page .site-footer__address a { color: #fff !important; }
 body.refungi-page .lang-switch a[aria-current] { color: var(--marc); }
+body.refungi-page .site-footer .lang-switch a[aria-current] { color: var(--marc) !important; background: #fff; }
 
 /* Generic page fallback */
 .refungi-entry { max-width: 760px; }
@@ -156,7 +191,7 @@ body.refungi-page .lang-switch a[aria-current] { color: var(--marc); }
    buttons are never matched here, so bpost Shipping Manager, Stripe
    and PayPal controls keep their own background, border and padding. */
 .burger { background: none; padding: 0; }
-.acc-head { background: none; border: 0; }
+body.refungi-page .acc-head { background: transparent !important; border: 0; }
 .qty button { background: none; border: 0; padding: 0; }
 .gallery__thumb { border: 0; padding: 0; }
 .drawer .icon-btn,

@@ -39,3 +39,20 @@ function refungi_child_setup() {
 	add_image_size( 'refungi-product', 1360, 1396, false );
 }
 add_action( 'after_setup_theme', 'refungi_child_setup' );
+
+/**
+ * Document title overrides for home and kit product (WP title-tag).
+ *
+ * @param string $title Incoming document title.
+ * @return string
+ */
+function refungi_child_pre_get_document_title( $title ) {
+	if ( function_exists( 'is_front_page' ) && is_front_page() ) {
+		return __( 'Refungi — Le café d’aujourd’hui, les champignons de demain', 'refungi-child' );
+	}
+	if ( function_exists( 'is_product' ) && is_product() && function_exists( 'refungi_child_is_kit_product' ) && refungi_child_is_kit_product() ) {
+		return __( 'La box à pleurotes — Refungi', 'refungi-child' );
+	}
+	return $title;
+}
+add_filter( 'pre_get_document_title', 'refungi_child_pre_get_document_title', 100 );

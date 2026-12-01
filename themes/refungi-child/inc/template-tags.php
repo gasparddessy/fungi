@@ -96,11 +96,11 @@ function refungi_child_box_product_id( $lang = null ) {
 
 	$lang_slugs = array(
 		'fr' => array( 'kit-de-pleurotes-blancs' ),
-		'nl' => array( 'witte-oesterzwammenkit__trashed', 'witte-oesterzwammenkit' ),
+		'nl' => array( 'witte-oesterzwammenkit', 'witte-oesterzwammenkit__trashed' ),
 		'en' => array( 'white-oyster-mushroom-kit' ),
 	);
 	$candidates = isset( $lang_slugs[ $lang ] ) ? $lang_slugs[ $lang ] : array();
-	$candidates = array_merge( $candidates, array( 'kit-de-pleurotes-blancs', 'witte-oesterzwammenkit__trashed', 'witte-oesterzwammenkit', 'white-oyster-mushroom-kit' ) );
+	$candidates = array_merge( $candidates, array( 'kit-de-pleurotes-blancs', 'witte-oesterzwammenkit', 'witte-oesterzwammenkit__trashed', 'white-oyster-mushroom-kit' ) );
 
 	foreach ( array_unique( $candidates ) as $slug ) {
 		$product_post = get_page_by_path( $slug, OBJECT, 'product' );

@@ -11,6 +11,7 @@
 	'use strict';
 	if (!$) return;
 	var $drawer, $overlay, lastFocus = null;
+	var OPEN_CART_KEY = 'refungi_open_cart';
 
 	function ensure() {
 		$drawer = $('[data-refungi-drawer]');
@@ -54,7 +55,11 @@
 		$(document).on('keydown', function (e) {
 			if (e.key === 'Escape') close();
 		});
+		$(document).on('submit', 'form.cart', function () {
+			try { sessionStorage.setItem(OPEN_CART_KEY, '1'); } catch (err) {}
+		});
 		$(document.body).on('added_to_cart', function () {
+			try { sessionStorage.removeItem(OPEN_CART_KEY); } catch (err) {}
 			// WC refreshes fragments itself; open once they land.
 			$(document.body).one('wc_fragments_refreshed', function () {
 				setTimeout(open, 120);
@@ -70,5 +75,13 @@
 				$drawer.toggleClass('is-empty', !hasItems);
 			}
 		});
+		var shouldOpen = null;
+		try { shouldOpen = sessionStorage.getItem(OPEN_CART_KEY); } catch (err) {}
+		if (shouldOpen === '1') {
+			try { sessionStorage.removeItem(OPEN_CART_KEY); } catch (err2) {}
+			if (document.querySelector('.woocommerce-message') && $drawer.find('.mini_cart_item').length > 0) {
+				setTimeout(open, 150);
+			}
+		}
 	});
 })(window.jQuery);
