@@ -1,11 +1,11 @@
 /*
 Theme Name: Refungi Child
 Theme URI: https://refungi.be
-Description: Child theme for the Refungi WooCommerce site (ex-PermaFungi). Presentation tweaks live here. WordPress core and the commercial parent theme stay on the server.
+Description: Child theme for the Refungi WooCommerce site. Holds the Dimitri mockup design (header, footer, home, Notre projet, Visites, La box) as templates plus a visual WooCommerce layer. Prices, bpost shipping and Stripe payments stay as configured live. WordPress core and the commercial parent theme stay on the server.
 Author: Refungi
 Author URI: https://refungi.be
 Template: bridge
-Version: 0.1.1
+Version: 0.2.0
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -20,5 +20,9 @@ Text Domain: refungi-child
  * bridge or bridge-child.
  *
  * Bridge's style.css is a placeholder. The visual CSS is css/stylesheet.min.css,
- * enqueued from functions.php, followed by assets/css/overrides.css.
+ * enqueued from functions.php (inc/enqueue.php), then in order: this header
+ * stylesheet, assets/css/fonts.css (self-hosted Sora), assets/css/style.css
+ * (Dimitri mockup, guide css/style.css), assets/css/wordpress.css,
+ * assets/css/woocommerce.css (visual only) and assets/css/overrides.css.
+ * Deploying this folder does not activate the theme.
  */

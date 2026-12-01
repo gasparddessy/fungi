@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Refungi - WooCommerce visual layer (cart, checkout, thank-you, shop)
+   Visual only. No selector in this file sets display:none on a payment
+   gateway, a shipping method, bpost fields, Stripe fields, coupons,
+   checkout fields, notices or the place-order button. Amounts always come
+   from WooCommerce. Live engines kept: bpost Shipping Manager (shipping),
+   Stripe (Bancontact / iDEAL as configured live) and bank transfer.
+   Mockup-only values (mockup price, mockup flat rate flat rate, Bancontact only,
+   farm pickup) are intentionally NOT encoded here.
+   ========================================================================== */
+
+.woocommerce .refungi-wc-wrap,
+.refungi-wc-wrap { padding-top: calc(var(--header-h) + 72px); }
+
+/* Notices stay visible, refugi radius. */
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-error {
+	border-radius: 16px;
+	border: 1px solid var(--filet);
+	background: var(--gris);
+	color: var(--marc);
+	padding: 16px 20px;
+}
+.woocommerce-error { border-color: var(--erreur); }
+
+/* Buttons */
+.woocommerce a.button,
+.woocommerce button.button,
+.woocommerce input.button,
+.woocommerce #respond input#submit,
+.wc-block-components-button {
+	border-radius: 999px;
+	border: 1.25px solid var(--marc);
+	background: var(--marc);
+	color: #fff;
+	font-weight: 600;
+	font-size: 14px;
+	padding: 15px 26px;
+}
+.woocommerce a.button.alt,
+.woocommerce button.button.alt { background: var(--marc); color: #fff; }
+.woocommerce a.button:hover,
+.woocommerce button.button:hover { background: #4a2e2b; color: #fff; }
+
+/* Cart table */
+.woocommerce table.shop_table {
+	border: 1px solid var(--filet);
+	border-radius: 24px;
+	overflow: hidden;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+.woocommerce table.shop_table th,
+.woocommerce table.shop_table td { padding: 18px; border-top: 1px solid var(--filet); }
+.woocommerce table.shop_table thead th { border-top: 0; background: var(--gris); }
+.woocommerce-cart .cart-collaterals .cart_totals {
+	border-radius: 32px;
+	background: var(--gris);
+	padding: 32px;
+	float: none;
+	width: auto;
+}
+.woocommerce .quantity .qty {
+	width: 72px;
+	text-align: center;
+	border: 1.25px solid var(--t24);
+	border-radius: 999px;
+	padding: 10px 8px;
+	background: #fff;
+}
+
+/* Checkout columns, fields, order review */
+.woocommerce-checkout .col2-set,
+.woocommerce-checkout #order_review { margin-top: 24px; }
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea,
+.woocommerce form .form-row select,
+.woocommerce form .form-row .select2-container .select2-selection--single {
+	border: 0;
+	border-bottom: 1px solid var(--marc);
+	border-radius: 0;
+	background: transparent;
+	padding: 0 0 12px;
+	min-height: 42px;
+	box-shadow: none;
+}
+.woocommerce form .form-row label { font-size: 13px; color: var(--t56); }
+.woocommerce-checkout #payment {
+	background: var(--gris);
+	border-radius: 24px;
+	padding: 24px;
+}
+.woocommerce-checkout #payment ul.payment_methods { border-bottom: 1px solid var(--filet); }
+.woocommerce-checkout #payment ul.payment_methods li { padding: 12px 0; }
+
+/* bpost Shipping Manager: keep its widget, fields and pickup UI fully
+   visible and clickable. Only spacing around the WC shipping block. */
+.woocommerce-checkout .woocommerce-shipping-totals,
+.woocommerce-cart .woocommerce-shipping-totals { vertical-align: top; }
+#bpost_shipping_method,
+.bpost-shipping,
+.shippingmanager { max-width: 100%; }
+
+/* Stripe: hosted fields / iframes keep their own sizing. */
+.wc-stripe-elements-field,
+.stripe-card-element,
+#stripe-payment-data iframe { max-width: 100%; }
+
+/* Thank-you / order received */
+.woocommerce-order-received .woocommerce-order {
+	display: grid;
+	gap: 24px;
+}
+.woocommerce ul.order_details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	padding: 24px;
+	border-radius: 24px;
+	background: var(--gris);
+}
+.woocommerce ul.order_details li { border: 0; margin: 0; padding: 0; float: none; }
+.woocommerce .woocommerce-customer-details address {
+	border: 1px solid var(--filet);
+	border-radius: 16px;
+	padding: 20px;
+}
+
+/* Mini-cart drawer (WooCommerce fragments target) */
+.refungi-mini-cart-count.bump { animation: bump .55s var(--ease-out); }
+.drawer .widget_shopping_cart_content ul { list-style: none; padding: 0; margin: 0; }
+.drawer .woocommerce-mini-cart__empty-message { padding: 8px 0 24px; }
+.drawer .woocommerce-mini-cart__total { margin: 16px 0; display: flex; justify-content: space-between; }
+.drawer .woocommerce-mini-cart__buttons { display: grid; gap: 10px; }
+.drawer .woocommerce-mini-cart__buttons .button { text-align: center; }
+.drawer .mini_cart_item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--filet); align-items: start; }
+.drawer .mini_cart_item img { width: 64px; height: auto; border-radius: 12px; }
+.drawer .mini_cart_item .remove { grid-column: 3; }
+
+/* Shop / archive loop in refugi cards */
+.woocommerce ul.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; }
+.woocommerce ul.products::before,
+.woocommerce ul.products::after { display: none; }
+.woocommerce ul.products li.product { width: auto; margin: 0; float: none; }
+.woocommerce ul.products li.product .woocommerce-loop-product__title { font-size: var(--fs-s); }
+.woocommerce .price { color: var(--marc); font-weight: 700; }
+
+/* Responsive parity with mockup flow layout */
+@media (max-width: 960px) {
+	.woocommerce-checkout .col2-set .col-1,
+	.woocommerce-checkout .col2-set .col-2 { float: none; width: 100%; }
+}
