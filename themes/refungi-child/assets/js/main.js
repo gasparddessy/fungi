@@ -4,9 +4,8 @@
    - menu mobile (construit depuis le menu WordPress du header)
    - apparitions au scroll, parallaxe legere
    - accordeon, galerie produit, quantite (visuel uniquement)
-   - formulaire de reservation de visite (aucun envoi simule: sans
-     endpoint configure par le site, un message invite a ecrire a
-     hello@refungi.be; Bookly reste le moteur live des visites)
+   - formulaire de reservation de visite (envoi reel via admin-ajax
+     et wp_mail vers hello@refungi.be; aucune reservation Bookly)
    - transitions de page (repli pour les navigateurs sans View Transitions)
    Cart data-* hooks from the mockup (data-add-to-cart, data-price,
    data-ship) are intentionally NOT bound here: WooCommerce owns add to
@@ -334,7 +333,7 @@
   function validateForm(form) {
     var firstInvalid = null;
     form.querySelectorAll('input, textarea, select').forEach(function (input) {
-      if (input.disabled || input.type === 'radio' || input.closest('.collapsible:not(.is-open)')) return;
+      if (input.disabled || input.type === 'hidden' || input.type === 'radio' || input.name === 'refungi_hp' || input.closest('.collapsible:not(.is-open)')) return;
       if (!validateField(input) && !firstInvalid) firstInvalid = input;
     });
     if (firstInvalid) firstInvalid.focus();
@@ -364,15 +363,21 @@
     input.addEventListener('blur', function () { if (!input.value) input.type = 'text'; });
   });
 
-  // Envoi: POST only when the site configured a real endpoint via the
-  // refungi_child_visite_endpoint filter / data-endpoint attribute.
-  // No endpoint means no fake success: Bookly stays the live engine and
-  // the visitor is told to write to hello@refungi.be.
+  // Envoi reel: admin-ajax.php -> wp_mail (hello@refungi.be).
+  // Le succes remplace le formulaire dans la carte, comme la maquette.
   function send(form) {
-    var endpoint = form.dataset.endpoint;
+    var endpoint = form.getAttribute('data-endpoint');
     if (!endpoint) return Promise.reject(new Error('no-endpoint'));
-    return fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); });
+    return fetch(endpoint, {
+      method: 'POST',
+      body: new FormData(form),
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' }
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!data || data.success !== true) throw new Error('send-failed');
+      });
+    });
   }
 
   // Réservation de visite
@@ -397,12 +402,10 @@
           '<p class="t-text">' + t('On revient vers vous très vite pour caler la date de votre visite.') + '</p>';
         form.replaceWith(success);
         success.focus({ preventScroll: true });
-      }).catch(function (err) {
+      }).catch(function () {
         btn.classList.remove('is-loading');
         btn.innerHTML = label;
-        msg.textContent = err && err.message === 'no-endpoint'
-          ? t('La reservation en ligne arrive bientot. Ecrivez-nous a hello@refungi.be, on vous repond vite.')
-          : t('Oups, l’envoi n’a pas marché. Réessayez dans un instant.');
+        msg.textContent = t('Oups, l’envoi n’a pas marché. Réessayez dans un instant.');
         msg.classList.add('is-error');
       });
     });

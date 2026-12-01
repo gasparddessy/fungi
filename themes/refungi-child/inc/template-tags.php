@@ -375,7 +375,7 @@ function refungi_child_template_include( $template ) {
 
 	return $template;
 }
-add_filter( 'template_include', 'refungi_child_template_include', 99 );
+add_filter( 'template_include', 'refungi_child_template_include', 999 );
 
 /**
  * Route the mockup box URL aliases (/la-box/, /nl/de-box/, /en/the-box/)

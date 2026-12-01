@@ -20,9 +20,9 @@ Source reference: Dimitri mockup zip (FR/NL/EN HTML) and
   translated). Favicon falls back to theme files only when no Site
   Icon is set.
 - Pages: `front-page.php` (home), `page-notre-projet.php`,
-  `page-visites.php` (Bookly/editor content renders inside the
-  booking card; intake form never simulates success without a real
-  endpoint), `page.php`, `index.php`.
+  `page-visites.php` (the #reserver card is the 7-field request
+  form; it emails hello@refungi.be via wp_mail and does not create
+  a Bookly appointment), `page.php`, `index.php`.
 - Product: `woocommerce/single-product.php` is the La box layout
   around WooCommerce title, price HTML, gallery and the standard
   add-to-cart form. Price is dynamic. Shipping copy points to real
@@ -63,10 +63,10 @@ Source reference: Dimitri mockup zip (FR/NL/EN HTML) and
 - Legal: live mentions legales and CGV pages keep their content.
   Mockup legal text (14 working days, 30-day refund wording) is not
   imported.
-- Visites prices and Bookly: offers show no EUR price (as in the
-  mockup). Bookly remains the booking engine; the 13,50 EUR line
-  still visible in live Bookly HTML needs a Phase 0 read, not a
-  template edit.
+- Visites prices: offers show no EUR price (as in the mockup).
+  The public card is the request form. Bookly stays installed and
+  its plugin files are not edited; its shortcode output is suppressed
+  on the Visites pages.
 - Instagram and LinkedIn footer links stay `data-todo` placeholders.
 
 ## Still to do before any activation
