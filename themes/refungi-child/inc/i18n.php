@@ -51,6 +51,7 @@ function refungi_child_i18n_dictionary() {
 			'Rien à afficher pour le moment.' => 'Momenteel niets om weer te geven.',
 
 			// Homepage
+			'Refungi — Le café d’aujourd’hui, les champignons de demain' => 'Refungi — De koffie van vandaag, de paddenstoelen van morgen',
 			'Le café d’aujourd’hui, les champignons de demain.' => 'De koffie van vandaag, de paddenstoelen van morgen.',
 			'On collecte le marc de café des restos et des bureaux bruxellois, et on y fait pousser des pleurotes. Avec notre box, tu peux faire pareil chez toi.' => 'We halen het koffiedik op bij Brusselse restaurants en kantoren, en kweken er oesterzwammen op. Met onze box doe je hetzelfde thuis.',
 			'Découvrir notre box' => 'Ontdek onze box',
@@ -70,6 +71,7 @@ function refungi_child_i18n_dictionary() {
 			'Voir la box à pleurotes' => 'Bekijk de oesterzwammenbox',
 			'La box à pleurotes Refungi' => 'De oesterzwammenbox van Refungi',
 			'La box à pleurotes' => 'De oesterzwammenbox',
+			'La box à pleurotes — Refungi' => 'De oesterzwammenbox — Refungi',
 			'Posez-la sur une étagère, une table basse, un plan de travail. Ouvrez sa fenêtre, brumisez matin et soir : en une douzaine de jours, une grappe de pleurotes s’en échappe, plus vivante qu’un bouquet. Avant d’arriver chez vous, cette box a déjà eu une vie, celle d’un café bu à Bruxelles. Elle décore, puis elle se mange. Rien ne se perd.' => 'Zet hem op een plank, een salontafel of je aanrecht. Open het venster en besproei hem ’s ochtends en ’s avonds: binnen een twaalftal dagen groeit er een tros oesterzwammen uit, levendiger dan een boeket. Voor hij bij jou aankomt, had deze box al een leven: dat van een koffie gedronken in Brussel. Eerst decoratie, daarna een maaltijd. Niets gaat verloren.',
 			'Marc de café collecté à Bruxelles' => 'Koffiedik ingezameld in Brussel',
 			'Préparée à la main, à la ferme' => 'Met de hand klaargemaakt op de kwekerij',
@@ -255,6 +257,7 @@ function refungi_child_i18n_dictionary() {
 			'Rien à afficher pour le moment.' => 'Nothing to show for the moment.',
 
 			// Homepage
+			'Refungi — Le café d’aujourd’hui, les champignons de demain' => 'Refungi — Today’s coffee, tomorrow’s mushrooms',
 			'Le café d’aujourd’hui, les champignons de demain.' => 'Today’s coffee, tomorrow’s mushrooms.',
 			'On collecte le marc de café des restos et des bureaux bruxellois, et on y fait pousser des pleurotes. Avec notre box, tu peux faire pareil chez toi.' => 'We collect coffee grounds from Brussels restaurants and offices, and grow oyster mushrooms on them. With our box, you can do the same at home.',
 			'Découvrir notre box' => 'Discover our box',
@@ -274,6 +277,7 @@ function refungi_child_i18n_dictionary() {
 			'Voir la box à pleurotes' => 'See the oyster mushroom box',
 			'La box à pleurotes Refungi' => 'The Refungi oyster mushroom box',
 			'La box à pleurotes' => 'The oyster mushroom box',
+			'La box à pleurotes — Refungi' => 'The oyster mushroom box — Refungi',
 			'Posez-la sur une étagère, une table basse, un plan de travail. Ouvrez sa fenêtre, brumisez matin et soir : en une douzaine de jours, une grappe de pleurotes s’en échappe, plus vivante qu’un bouquet. Avant d’arriver chez vous, cette box a déjà eu une vie, celle d’un café bu à Bruxelles. Elle décore, puis elle se mange. Rien ne se perd.' => 'Put it on a shelf, a coffee table or a kitchen counter. Open its window and mist it morning and evening: in about twelve days, a cluster of oyster mushrooms bursts out, livelier than a bouquet. Before it reached you, this box already had a life: a coffee drunk in Brussels. First it decorates, then you eat it. Nothing goes to waste.',
 			'Marc de café collecté à Bruxelles' => 'Coffee grounds collected in Brussels',
 			'Préparée à la main, à la ferme' => 'Handmade at the farm',

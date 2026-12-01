@@ -27,8 +27,4 @@ if ( function_exists( 'WC' ) && WC()->cart ) {
 			<?php if ( function_exists( 'woocommerce_mini_cart' ) ) { woocommerce_mini_cart(); } ?>
 		</div>
 	</div>
-	<div class="drawer__foot">
-		<a class="btn btn--primary btn--block" href="<?php echo esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : refungi_child_page_url( 'checkout' ) ); ?>"><?php esc_html_e( 'Commander', 'refungi-child' ); ?></a>
-		<a class="btn btn--outline btn--block" href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : refungi_child_page_url( 'cart' ) ); ?>"><?php esc_html_e( 'Voir le panier', 'refungi-child' ); ?></a>
-	</div>
 </aside>

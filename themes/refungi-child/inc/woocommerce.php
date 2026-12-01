@@ -3,7 +3,8 @@
  * WooCommerce integration: fragments, drawer, stepped progress UI, wrappers.
  * Visual and structural glue only. This file never registers a payment
  * gateway, never registers or alters a shipping method or rate, never
- * changes a price, and never touches checkout fields. Live engines stay:
+ * changes a price; only FR checkout label/placeholder wording (keys,
+ * required flags, types unchanged). Live engines stay:
  * bpost Shipping Manager, Stripe (as configured), PayPal, bank transfer.
  *
  * @package Refungi_Child
@@ -138,3 +139,186 @@ add_action( 'wp_footer', 'refungi_child_mini_cart_drawer', 20 );
 function refungi_child_product_add_to_cart_url_note() {
 	// Intentionally empty: no filter on add-to-cart URLs or prices.
 }
+
+/**
+ * Kit line items: show concept title in cart, mini-cart and checkout review.
+ *
+ * @param string $name           Default product name HTML.
+ * @param array  $cart_item      Cart line.
+ * @param string $cart_item_key  Cart key.
+ * @return string
+ */
+function refungi_child_cart_item_display_name( $name, $cart_item, $cart_item_key ) {
+	unset( $cart_item_key );
+	$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+	if ( $product && function_exists( 'refungi_child_is_kit_product' ) && refungi_child_is_kit_product( $product ) ) {
+		return esc_html( __( 'La box à pleurotes', 'refungi-child' ) );
+	}
+	return $name;
+}
+add_filter( 'woocommerce_cart_item_name', 'refungi_child_cart_item_display_name', 10, 3 );
+
+/**
+ * Kit product quantity input bounds (display attrs only).
+ *
+ * @param array       $args    Quantity input args.
+ * @param WC_Product  $product Product.
+ * @return array
+ */
+function refungi_child_kit_quantity_input_args( $args, $product ) {
+	if ( ! $product || ! function_exists( 'refungi_child_is_kit_product' ) || ! refungi_child_is_kit_product( $product ) ) {
+		return $args;
+	}
+	$args['min_value'] = 1;
+	$args['step']      = 1;
+	if ( $product->is_sold_individually() ) {
+		$args['max_value'] = 1;
+	} else {
+		$max = 10;
+		if ( $product->managing_stock() && null !== $product->get_stock_quantity() ) {
+			$max = min( 10, (int) $product->get_stock_quantity() );
+		}
+		$args['max_value'] = max( 1, $max );
+	}
+	return $args;
+}
+add_filter( 'woocommerce_quantity_input_args', 'refungi_child_kit_quantity_input_args', 10, 2 );
+
+/**
+ * Empty cart CTA: point to the kit product page.
+ *
+ * @param string $url Default shop URL.
+ * @return string
+ */
+function refungi_child_return_to_shop_redirect( $url ) {
+	if ( ! function_exists( 'refungi_child_page_url' ) ) {
+		return $url;
+	}
+	$box = refungi_child_page_url( 'box' );
+	if ( $box && ! in_array( $box, array( home_url( '/' ), '' ), true ) ) {
+		return $box;
+	}
+	return $url;
+}
+add_filter( 'woocommerce_return_to_shop_redirect', 'refungi_child_return_to_shop_redirect' );
+
+/**
+ * Empty cart button label.
+ *
+ * @param string $text Default label.
+ * @return string
+ */
+function refungi_child_return_to_shop_text( $text ) {
+	return __( 'Découvrir notre box', 'refungi-child' );
+}
+add_filter( 'woocommerce_return_to_shop_text', 'refungi_child_return_to_shop_text' );
+
+/**
+ * FR checkout address field labels and placeholders (wording only).
+ *
+ * @param array $fields Default address fields.
+ * @return array
+ */
+function refungi_child_default_address_fields_fr( $fields ) {
+	if ( ! function_exists( 'refungi_child_current_language' ) || 'fr' !== refungi_child_current_language() ) {
+		return $fields;
+	}
+	$map = array(
+		'first_name' => array(
+			'label'       => 'Prénom',
+			'placeholder' => 'Prénom',
+		),
+		'last_name'  => array(
+			'label'       => 'Nom',
+			'placeholder' => 'Nom',
+		),
+		'company'    => array(
+			'label'       => 'Société',
+			'placeholder' => 'Société',
+		),
+		'country'    => array(
+			'label'       => 'Pays',
+			'placeholder' => 'Pays',
+		),
+		'address_1'  => array(
+			'label'       => 'Adresse',
+			'placeholder' => 'Adresse',
+		),
+		'address_2'  => array(
+			'label'       => 'Complément d’adresse',
+			'placeholder' => 'Complément d’adresse',
+		),
+		'city'       => array(
+			'label'       => 'Ville',
+			'placeholder' => 'Ville',
+		),
+		'state'      => array(
+			'label'       => 'Province',
+			'placeholder' => 'Province',
+		),
+		'postcode'   => array(
+			'label'       => 'Code postal',
+			'placeholder' => 'Code postal',
+		),
+	);
+	foreach ( $map as $key => $labels ) {
+		if ( ! isset( $fields[ $key ] ) ) {
+			continue;
+		}
+		if ( isset( $labels['label'] ) ) {
+			$fields[ $key ]['label'] = $labels['label'];
+		}
+		if ( isset( $labels['placeholder'] ) ) {
+			$fields[ $key ]['placeholder'] = $labels['placeholder'];
+		}
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_default_address_fields', 'refungi_child_default_address_fields_fr' );
+
+/**
+ * FR checkout billing email/phone labels and placeholders (wording only).
+ *
+ * @param array $fields Checkout fields.
+ * @return array
+ */
+function refungi_child_checkout_fields_fr( $fields ) {
+	if ( ! function_exists( 'refungi_child_current_language' ) || 'fr' !== refungi_child_current_language() ) {
+		return $fields;
+	}
+	// Final pass: WooCommerce country-locale labels are merged after
+	// woocommerce_default_address_fields and can reintroduce English.
+	$address_labels = array(
+		'first_name' => 'Prénom',
+		'last_name'  => 'Nom',
+		'company'    => 'Société',
+		'country'    => 'Pays',
+		'address_1'  => 'Adresse',
+		'address_2'  => 'Complément d’adresse',
+		'city'       => 'Ville',
+		'state'      => 'Province',
+		'postcode'   => 'Code postal',
+	);
+	foreach ( array( 'billing', 'shipping' ) as $section ) {
+		if ( ! isset( $fields[ $section ] ) || ! is_array( $fields[ $section ] ) ) {
+			continue;
+		}
+		foreach ( $address_labels as $key => $label ) {
+			$field_key = $section . '_' . $key;
+			if ( isset( $fields[ $section ][ $field_key ] ) ) {
+				$fields[ $section ][ $field_key ]['label']       = $label;
+				$fields[ $section ][ $field_key ]['placeholder'] = $label;
+			}
+		}
+	}
+	if ( isset( $fields['billing']['billing_email'] ) ) {
+		$fields['billing']['billing_email']['label']       = 'Adresse e-mail';
+		$fields['billing']['billing_email']['placeholder'] = 'nom@exemple.be';
+	}
+	if ( isset( $fields['billing']['billing_phone'] ) ) {
+		$fields['billing']['billing_phone']['label']       = 'Téléphone';
+		$fields['billing']['billing_phone']['placeholder'] = 'Téléphone';
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'refungi_child_checkout_fields_fr' );
