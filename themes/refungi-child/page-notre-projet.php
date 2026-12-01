@@ -29,7 +29,7 @@ while ( have_posts() ) :
 	</div>
 </section>
 
-<?php if ( trim( get_the_content() ) !== '' ) : ?>
+<?php if ( apply_filters( 'refungi_child_projet_show_editor_content', false ) && trim( get_the_content() ) !== '' ) : ?>
 <section class="section container"><div class="refungi-entry entry-content"><?php the_content(); ?></div></section>
 <?php endif; ?>
 
@@ -51,7 +51,7 @@ while ( have_posts() ) :
 				<div class="dl__row"><dt><?php esc_html_e( 'Où', 'refungi-child' ); ?></dt><dd><?php esc_html_e( 'Bruxelles et alentours', 'refungi-child' ); ?></dd></div>
 				<div class="dl__row"><dt><?php esc_html_e( 'Rythme', 'refungi-child' ); ?></dt><dd><?php esc_html_e( 'Un passage régulier, calé sur votre volume', 'refungi-child' ); ?></dd></div>
 			</dl>
-			<div class="actions"><a class="btn btn--primary" href="mailto:hello@refungi.be?subject=Devenir%20partenaire"><?php esc_html_e( 'Devenir partenaire', 'refungi-child' ); ?></a></div>
+			<div class="actions"><a class="btn btn--primary" href="mailto:hello@refungi.be?subject=<?php echo esc_attr( rawurlencode( __( 'Devenir partenaire', 'refungi-child' ) ) ); ?>"><?php esc_html_e( 'Devenir partenaire', 'refungi-child' ); ?></a></div>
 		</div>
 	</article>
 </section>

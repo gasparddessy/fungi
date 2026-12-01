@@ -65,6 +65,10 @@
 			$count.removeClass('bump');
 			void ($count.get(0) && $count.get(0).offsetWidth);
 			$count.addClass('bump');
+			if (ensure()) {
+				var hasItems = $drawer.find('.mini_cart_item').length > 0;
+				$drawer.toggleClass('is-empty', !hasItems);
+			}
 		});
 	});
 })(window.jQuery);

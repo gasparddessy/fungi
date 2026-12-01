@@ -1,12 +1,14 @@
 <?php
 /**
- * Single product: La box layout (mockup la-box.html) around standard
- * WooCommerce product data and hooks.
- * - Title, price HTML, gallery and add-to-cart form are WooCommerce.
- * - Price is never hardcoded (mockup mockup price is not used; live kit
- *   price stays whatever WooCommerce holds, currently live price).
- * - Shipping text never promises the mockup mockup flat rate rate or farm
- *   pickup: it points to the real rates shown at checkout (bpost).
+ * Single product: La box layout (mockup la-box.html) around live
+ * WooCommerce pricing and add-to-cart engine.
+ * - On the kit box product (2981 FR / 3875 NL / 52055 EN), uses the
+ *   mockup packshot + 3 gallery photos, concept title "La box à pleurotes",
+ *   mockup copy, 5-item accordion, 3-step how-to, lifestyle gallery and
+ *   FAQ accordion, while keeping WooCommerce live price (17,95 EUR) and
+ *   standard WC add-to-cart form / PayPal / Stripe hooks.
+ * - On any other WooCommerce product, renders WooCommerce title, gallery,
+ *   short description and summary hooks cleanly.
  *
  * @package Refungi_Child
  */
@@ -25,110 +27,139 @@ while ( have_posts() ) :
 	if ( ! $product ) {
 		continue;
 	}
+	$is_kit = function_exists( 'refungi_child_is_kit_product' ) ? refungi_child_is_kit_product( $product ) : false;
 	$gallery_ids = $product->get_gallery_image_ids();
 	$main_id = $product->get_image_id();
 ?>
-<div class="container">
-	<section class="product" aria-labelledby="product-title">
+<div class="container refungi-product-wrap">
+	<?php do_action( 'woocommerce_before_single_product' ); ?>
+
+	<section id="product-<?php the_ID(); ?>" <?php wc_product_class( 'product', $product ); ?> aria-labelledby="product-title">
 		<div class="gallery" data-gallery>
-			<div class="media gallery__main" data-reveal="media">
-				<?php if ( $main_id ) : ?>
-					<?php echo wp_get_attachment_image( $main_id, 'large', false, array( 'data-gallery-main' => '', 'fetchpriority' => 'high', 'alt' => get_post_meta( $main_id, '_wp_attachment_image_alt', true ) ) ); ?>
-				<?php else : ?>
+			<?php if ( $is_kit ) : ?>
+				<div class="media gallery__main" data-reveal="media">
 					<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi, vue de trois quarts', 'refungi-child' ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
+				</div>
+				<div class="gallery__thumbs">
+					<?php
+					$kit_thumbs = array(
+						array(
+							'file'  => 'img/galerie-2.jpg',
+							'alt'   => __( 'La box, face avant', 'refungi-child' ),
+							'label' => __( 'Afficher : la box, face avant', 'refungi-child' ),
+						),
+						array(
+							'file'  => 'img/galerie-3.jpg',
+							'alt'   => __( 'La box, côté', 'refungi-child' ),
+							'label' => __( 'Afficher : la box, côté', 'refungi-child' ),
+						),
+						array(
+							'file'  => 'img/galerie-4.jpg',
+							'alt'   => __( 'La box, dos', 'refungi-child' ),
+							'label' => __( 'Afficher : la box, dos', 'refungi-child' ),
+						),
+					);
+					foreach ( $kit_thumbs as $thumb ) :
+						?>
+						<button class="media gallery__thumb" type="button" data-gallery-thumb data-reveal="media" aria-label="<?php echo esc_attr( $thumb['label'] ); ?>">
+							<img src="<?php echo esc_url( refungi_child_asset( $thumb['file'] ) ); ?>" alt="<?php echo esc_attr( $thumb['alt'] ); ?>" width="1200" height="1600" loading="lazy">
+						</button>
+					<?php endforeach; ?>
+				</div>
+			<?php else : ?>
+				<div class="media gallery__main" data-reveal="media">
+					<?php if ( $main_id ) : ?>
+						<?php echo wp_get_attachment_image( $main_id, 'large', false, array( 'data-gallery-main' => '', 'fetchpriority' => 'high', 'alt' => get_post_meta( $main_id, '_wp_attachment_image_alt', true ) ) ); ?>
+					<?php else : ?>
+						<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
+					<?php endif; ?>
+				</div>
+				<?php if ( ! empty( $gallery_ids ) ) : ?>
+					<div class="gallery__thumbs">
+						<?php foreach ( array_slice( $gallery_ids, 0, 3 ) as $gid ) : ?>
+							<button class="media gallery__thumb" type="button" data-gallery-thumb data-reveal="media" aria-label="<?php echo esc_attr( wp_strip_all_tags( get_post_meta( $gid, '_wp_attachment_image_alt', true ) ) ); ?>">
+								<?php echo wp_get_attachment_image( $gid, 'medium', false, array( 'loading' => 'lazy', 'alt' => get_post_meta( $gid, '_wp_attachment_image_alt', true ) ) ); ?>
+							</button>
+						<?php endforeach; ?>
+					</div>
 				<?php endif; ?>
-			</div>
-			<?php if ( ! empty( $gallery_ids ) ) : ?>
-				<div class="gallery__thumbs">
-					<?php foreach ( array_slice( $gallery_ids, 0, 3 ) as $gid ) : ?>
-						<button class="media gallery__thumb" type="button" data-gallery-thumb data-reveal="media" aria-label="<?php echo esc_attr( wp_strip_all_tags( get_post_meta( $gid, '_wp_attachment_image_alt', true ) ) ); ?>">
-							<?php echo wp_get_attachment_image( $gid, 'medium', false, array( 'loading' => 'lazy', 'alt' => get_post_meta( $gid, '_wp_attachment_image_alt', true ) ) ); ?>
-						</button>
-					<?php endforeach; ?>
-				</div>
-			<?php elseif ( ! $main_id ) : ?>
-				<div class="gallery__thumbs">
-					<?php foreach ( array( 'galerie-2.jpg', 'galerie-3.jpg', 'galerie-4.jpg' ) as $fallback ) : ?>
-						<button class="media gallery__thumb" type="button" data-gallery-thumb data-reveal="media" aria-label="<?php esc_attr_e( 'Voir la box', 'refungi-child' ); ?>">
-							<img src="<?php echo esc_url( refungi_child_asset( 'img/' . $fallback ) ); ?>" alt="" width="1200" height="1600" loading="lazy">
-						</button>
-					<?php endforeach; ?>
-				</div>
 			<?php endif; ?>
 		</div>
 
 		<div class="product__info">
-			<?php
-			// The custom refugi gallery replaces the default WC image
-			// block, so do not let woocommerce_before_single_product_summary
-			// print it a second time inside this column. Other callbacks
-			// on the hook (sale flash etc.) keep firing.
-			if ( has_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images' ) ) {
-				remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
-			}
-			do_action( 'woocommerce_before_single_product_summary' );
-			?>
-			<h1 class="t-l" id="product-title" data-reveal><?php the_title(); ?></h1>
-			<p class="price" data-reveal style="--d:.05s"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
-			<div class="t-text product__desc" data-reveal style="--d:.1s">
-				<?php
-				$short = $product->get_short_description();
-				echo $short ? wp_kses_post( wpautop( $short ) ) : esc_html__( 'Des pleurotes qui poussent chez toi, sur du marc de café bruxellois. Première récolte en 2 à 3 semaines.', 'refungi-child' );
-				?>
-			</div>
-			<div data-reveal style="--d:.15s">
-				<?php
-				// Standard WC add-to-cart (quantity, variations, stock,
-				// AJAX hooks). Do not replace with mockup data-add-to-cart.
-				woocommerce_template_single_add_to_cart();
-				?>
-			</div>
-			<p class="t-small product__note" data-reveal style="--d:.18s"><?php esc_html_e( 'Livraison en Belgique : les options et tarifs réels s’affichent à la commande.', 'refungi-child' ); ?></p>
+			<?php if ( $is_kit ) : ?>
+				<?php if ( $product->is_on_sale() && function_exists( 'woocommerce_show_product_sale_flash' ) ) : ?>
+					<?php woocommerce_show_product_sale_flash(); ?>
+				<?php endif; ?>
+				<h1 class="t-l" id="product-title" data-reveal><?php esc_html_e( 'La box à pleurotes', 'refungi-child' ); ?></h1>
+				<p class="price" data-reveal style="--d:.05s"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
+				<div class="t-text product__desc" data-reveal style="--d:.1s">
+					<p><?php esc_html_e( 'Des pleurotes qui poussent chez toi, sur du marc de café bruxellois. Première récolte en 2 à 3 semaines.', 'refungi-child' ); ?></p>
+				</div>
+				<div data-reveal style="--d:.15s">
+					<?php woocommerce_template_single_add_to_cart(); ?>
+				</div>
+				<p class="t-small product__note" data-reveal style="--d:.18s"><?php esc_html_e( 'Livraison en Belgique : les options et tarifs réels s’affichent à la commande.', 'refungi-child' ); ?></p>
 
-			<div class="accordion" data-accordion data-reveal style="--d:.22s">
-				<div class="acc-item is-open">
-					<button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-box" id="acc-box-h"><span><?php esc_html_e( 'Dans la box', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
-					<div class="acc-panel" id="acc-box" role="region" aria-labelledby="acc-box-h"><div><p><?php esc_html_e( 'Un sac de marc de café et de paille, ensemencé de mycélium de pleurote. Un pulvérisateur. Un mode d’emploi. C’est tout.', 'refungi-child' ); ?></p></div></div>
+				<div class="accordion" data-accordion data-reveal style="--d:.22s">
+					<div class="acc-item is-open">
+						<button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-box" id="acc-box-h"><span><?php esc_html_e( 'Dans la box', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
+						<div class="acc-panel" id="acc-box" role="region" aria-labelledby="acc-box-h"><div><p><?php esc_html_e( 'Un sac de marc de café et de paille, ensemencé de mycélium de pleurote. Un pulvérisateur. Un mode d’emploi. C’est tout.', 'refungi-child' ); ?></p></div></div>
+					</div>
+					<div class="acc-item">
+						<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-dimensions" id="acc-dimensions-h"><span><?php esc_html_e( 'Dimensions', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
+						<div class="acc-panel" id="acc-dimensions" role="region" aria-labelledby="acc-dimensions-h"><div><p>
+							<?php
+							$dims = function_exists( 'wc_format_dimensions' ) ? wc_format_dimensions( $product->get_dimensions( false ) ) : '';
+							echo $dims && 'N/A' !== $dims ? esc_html( $dims ) . '. ' : '';
+							esc_html_e( 'Elle trouve sa place sur une étagère ou dans un coin du plan de travail.', 'refungi-child' );
+							?>
+						</p></div></div>
+					</div>
+					<div class="acc-item">
+						<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-pousse" id="acc-pousse-h"><span><?php esc_html_e( 'Comment ça pousse', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
+						<div class="acc-panel" id="acc-pousse" role="region" aria-labelledby="acc-pousse-h"><div><p><?php esc_html_e( 'Le mycélium a déjà colonisé le marc. Dès que tu ouvres la fenêtre et que tu brumises, les pleurotes cherchent la lumière et sortent par l’ouverture : une première grappe en une douzaine de jours.', 'refungi-child' ); ?></p></div></div>
+					</div>
+					<div class="acc-item">
+						<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-entretien" id="acc-entretien-h"><span><?php esc_html_e( 'Entretien', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
+						<div class="acc-panel" id="acc-entretien" role="region" aria-labelledby="acc-entretien-h"><div><p><?php esc_html_e( 'Brumise l’ouverture deux fois par jour, matin et soir. Garde la box à la lumière du jour, mais jamais en plein soleil ni contre un radiateur.', 'refungi-child' ); ?></p></div></div>
+					</div>
+					<div class="acc-item">
+						<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-livraison" id="acc-livraison-h"><span><?php esc_html_e( 'Livraison & retrait', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
+						<div class="acc-panel" id="acc-livraison" role="region" aria-labelledby="acc-livraison-h"><div><p><?php esc_html_e( 'Les modes de livraison disponibles et leurs tarifs sont calculés à la commande selon ton adresse en Belgique.', 'refungi-child' ); ?></p></div></div>
+					</div>
 				</div>
-				<div class="acc-item">
-					<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-dimensions" id="acc-dimensions-h"><span><?php esc_html_e( 'Dimensions', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
-					<div class="acc-panel" id="acc-dimensions" role="region" aria-labelledby="acc-dimensions-h"><div><p>
-						<?php
-						$w = $product->get_weight();
-						$dims = function_exists( 'wc_format_dimensions' ) ? wc_format_dimensions( $product->get_dimensions( false ) ) : '';
-						echo $dims && 'N/A' !== $dims ? esc_html( $dims ) . '. ' : '';
-						esc_html_e( 'Elle trouve sa place sur une étagère ou dans un coin du plan de travail.', 'refungi-child' );
-						?>
-					</p></div></div>
+			<?php else : ?>
+				<?php
+				if ( has_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images' ) ) {
+					remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
+				}
+				do_action( 'woocommerce_before_single_product_summary' );
+				?>
+				<h1 class="t-l" id="product-title" data-reveal><?php the_title(); ?></h1>
+				<p class="price" data-reveal style="--d:.05s"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
+				<div class="t-text product__desc" data-reveal style="--d:.1s">
+					<?php
+					$short = $product->get_short_description();
+					echo $short ? wp_kses_post( wpautop( $short ) ) : '';
+					?>
 				</div>
-				<div class="acc-item">
-					<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-pousse" id="acc-pousse-h"><span><?php esc_html_e( 'Comment ça pousse', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
-					<div class="acc-panel" id="acc-pousse" role="region" aria-labelledby="acc-pousse-h"><div><p><?php esc_html_e( 'Le mycélium a déjà colonisé le marc. Dès que tu ouvres la fenêtre et que tu brumises, les pleurotes cherchent la lumière et sortent par l’ouverture : une première grappe en une douzaine de jours.', 'refungi-child' ); ?></p></div></div>
+				<div data-reveal style="--d:.15s">
+					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
-				<div class="acc-item">
-					<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-entretien" id="acc-entretien-h"><span><?php esc_html_e( 'Entretien', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
-					<div class="acc-panel" id="acc-entretien" role="region" aria-labelledby="acc-entretien-h"><div><p><?php esc_html_e( 'Brumise l’ouverture deux fois par jour, matin et soir. Garde la box à la lumière du jour, mais jamais en plein soleil ni contre un radiateur.', 'refungi-child' ); ?></p></div></div>
-				</div>
-				<div class="acc-item">
-					<button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-livraison" id="acc-livraison-h"><span><?php esc_html_e( 'Livraison & retrait', 'refungi-child' ); ?></span><span class="acc-icon" aria-hidden="true"></span></button>
-					<div class="acc-panel" id="acc-livraison" role="region" aria-labelledby="acc-livraison-h"><div><p><?php esc_html_e( 'Les modes de livraison disponibles et leurs tarifs sont calculés à la commande selon ton adresse en Belgique.', 'refungi-child' ); ?></p></div></div>
-				</div>
-			</div>
+				<p class="t-small product__note" data-reveal style="--d:.18s"><?php esc_html_e( 'Livraison en Belgique : les options et tarifs réels s’affichent à la commande.', 'refungi-child' ); ?></p>
+			<?php endif; ?>
 		</div>
 	</section>
 </div>
 
+<?php if ( ! $is_kit ) : ?>
 <div class="container">
-	<?php
-	// Full-width below the buy column: product data tabs (including
-	// the description), upsells and related products. This hook used
-	// to fire inside the sticky .product__info column, which would
-	// squeeze tabs/related into 480px and duplicate the description
-	// printed separately. It now renders once, full width.
-	do_action( 'woocommerce_after_single_product_summary' );
-	?>
+	<?php do_action( 'woocommerce_after_single_product_summary' ); ?>
 </div>
+<?php endif; ?>
 
+<?php if ( $is_kit ) : ?>
 <section class="section container" aria-labelledby="howto-title">
 	<div class="howto">
 		<div class="howto__inner">
@@ -197,6 +228,7 @@ while ( have_posts() ) :
 		<?php endforeach; ?>
 	</div>
 </section>
+<?php endif; ?>
 
 <div class="container">
 	<?php do_action( 'woocommerce_after_single_product' ); ?>

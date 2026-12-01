@@ -102,9 +102,9 @@ function refungi_child_enqueue_scripts() {
 			// excluded from the no-vt link interceptor in main.js.
 			'isCommerce'  => refungi_child_is_commerce_page(),
 			// JS-created strings, FR source keys (mockup js/i18n.js).
-			// NL/EN overrides belong in WPML String Translation; the
-			// CSV reference ships in docs/traductions-fr-nl-en.csv.
-			'strings'     => array(),
+			// WPML String Translation overrides win when present;
+			// inc/i18n.php provides the NL/EN fallback dictionary.
+			'strings'     => function_exists( 'refungi_child_js_strings' ) ? refungi_child_js_strings() : array(),
 		)
 	);
 
@@ -159,3 +159,20 @@ function refungi_child_js_class() {
 	echo "</script>\n";
 }
 add_action( 'wp_head', 'refungi_child_js_class', 1 );
+
+/**
+ * Drop Bridge's enqueued Google Fonts (Raleway / Source Sans Pro) so the
+ * child theme's self-hosted Sora stylesheet stays the single webfont.
+ *
+ * @param string|false $src    Stylesheet URL.
+ * @param string       $handle Registered handle.
+ * @return string|false
+ */
+function refungi_child_strip_bridge_google_fonts( $src, $handle ) {
+	unset( $handle );
+	if ( is_string( $src ) && false !== strpos( $src, 'fonts.googleapis.com' ) && ( false !== strpos( $src, 'Raleway' ) || false !== strpos( $src, 'Source+Sans+Pro' ) ) ) {
+		return false;
+	}
+	return $src;
+}
+add_filter( 'style_loader_src', 'refungi_child_strip_bridge_google_fonts', 20, 2 );

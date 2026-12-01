@@ -1,12 +1,10 @@
 /* ==========================================================================
-   Refungi - WooCommerce visual layer (cart, checkout, thank-you, shop)
+   Refungi - WooCommerce visual layer (product, cart, checkout, thank-you)
    Visual only. No selector in this file sets display:none on a payment
-   gateway, a shipping method, bpost fields, Stripe fields, coupons,
-   checkout fields, notices or the place-order button. Amounts always come
-   from WooCommerce. Live engines kept: bpost Shipping Manager (shipping),
-   Stripe (Bancontact / iDEAL as configured live) and bank transfer.
-   Mockup-only values (mockup price, mockup flat rate flat rate, Bancontact only,
-   farm pickup) are intentionally NOT encoded here.
+   gateway, a shipping method, bpost fields, Stripe fields, PayPal buttons,
+   coupons, checkout fields, notices or the place-order button. Amounts
+   always come from WooCommerce. Live engines kept: bpost Shipping Manager,
+   Stripe, PayPal, and bank transfer.
    ========================================================================== */
 
 .woocommerce .refungi-wc-wrap,
@@ -22,6 +20,14 @@
 .refungi-wc-page .woocommerce,
 .refungi-wc-page .woocommerce-account { max-width: none; }
 
+/* Single product wrapper: keep notices below fixed header cleanly */
+.refungi-product-wrap { padding-top: calc(var(--header-h) + 72px); }
+.refungi-product-wrap .product { padding-top: 0; }
+.refungi-product-wrap .woocommerce-notices-wrapper:not(:empty) { margin-bottom: 28px; }
+
+/* Stepped checkout progress indicator (Panier -> Informations -> Confirmation) */
+.refungi-wc-steps { margin-bottom: 36px; }
+
 /* Notices stay visible, refugi radius. */
 .woocommerce-message,
 .woocommerce-info,
@@ -34,24 +40,180 @@
 }
 .woocommerce-error { border-color: var(--erreur); }
 
-/* Buttons */
+/* Buttons: override Bridge Raleway / uppercase / #779b2b / #c5d8a7 */
 .woocommerce a.button,
 .woocommerce button.button,
 .woocommerce input.button,
+.woocommerce input[type="submit"],
+.woocommerce #place_order,
 .woocommerce #respond input#submit,
+.woocommerce-page input[type="submit"],
+.woocommerce-page a.button,
+.woocommerce-page button.button,
 .wc-block-components-button {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
 	border-radius: 999px;
 	border: 1.25px solid var(--marc);
 	background: var(--marc);
 	color: #fff;
 	font-weight: 600;
 	font-size: 14px;
+	line-height: 1;
+	height: auto;
+	letter-spacing: normal;
+	text-transform: none;
 	padding: 15px 26px;
+	transition: background-color .35s var(--ease), border-color .35s var(--ease), color .35s var(--ease);
 }
 .woocommerce a.button.alt,
-.woocommerce button.button.alt { background: var(--marc); color: #fff; }
+.woocommerce button.button.alt,
+.woocommerce input.button.alt {
+	background: var(--marc);
+	border-color: var(--marc);
+	color: #fff;
+}
 .woocommerce a.button:hover,
-.woocommerce button.button:hover { background: #4a2e2b; color: #fff; }
+.woocommerce button.button:hover,
+.woocommerce input.button:hover,
+.woocommerce input[type="submit"]:hover,
+.woocommerce #place_order:hover,
+.woocommerce-page input[type="submit"]:hover,
+.woocommerce-page a.button:hover,
+.woocommerce-page button.button:hover,
+.woocommerce a.button.alt:hover,
+.woocommerce button.button.alt:hover,
+.woocommerce input.button.alt:hover {
+	background: #4a2e2b;
+	border-color: #4a2e2b;
+	color: #fff;
+}
+
+/* Single product add-to-cart form & quantity pill (overrides Bridge .qbutton
+   and green +/- buttons to match Dimitri's .buy + .qty pill layout) */
+.woocommerce .product form.cart {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 32px 0 0;
+}
+.woocommerce .product form.cart .quantity,
+.woocommerce .product form.cart .quantity.buttons_added {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: none;
+	width: 112px;
+	height: 46.5px;
+	margin: 0;
+	padding: 0 5px;
+	border: 1.25px solid var(--t24);
+	border-radius: 999px;
+	background: transparent;
+}
+.woocommerce .product form.cart .quantity .minus,
+.woocommerce .product form.cart .quantity .plus {
+	position: static;
+	float: none;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--marc);
+	font-family: inherit;
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color .3s var(--ease);
+}
+.woocommerce .product form.cart .quantity .minus:hover,
+.woocommerce .product form.cart .quantity .plus:hover {
+	background: var(--gris);
+	border-color: transparent;
+	color: var(--marc);
+}
+.woocommerce .product form.cart .quantity input.qty {
+	position: static;
+	float: none;
+	width: 28px;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--marc);
+	text-align: center;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1;
+	box-shadow: none;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+.woocommerce .product form.cart .quantity input.qty::-webkit-outer-spin-button,
+.woocommerce .product form.cart .quantity input.qty::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+.woocommerce .product form.cart .single_add_to_cart_button,
+.woocommerce .product form.cart .single_add_to_cart_button.qbutton {
+	float: none;
+	flex: 1 1 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 46.5px;
+	height: auto;
+	margin: 0;
+	padding: 15px 26px;
+	border: 1.25px solid var(--marc);
+	border-radius: 999px;
+	background: var(--marc);
+	color: #fff;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+}
+.woocommerce .product form.cart .single_add_to_cart_button:hover,
+.woocommerce .product form.cart .single_add_to_cart_button.qbutton:hover {
+	background: #4a2e2b;
+	border-color: #4a2e2b;
+	color: #fff;
+}
+.woocommerce .product .ppc-button-wrapper,
+.woocommerce .product #payment-method-message {
+	margin-top: 12px;
+	width: 100%;
+}
+
+/* Override Bridge burgundy #8a132b prices across WC blocks */
+body.refungi-page.woocommerce div.product p.price,
+body.refungi-page.woocommerce div.product span.price,
+body.refungi-page.woocommerce ul.products li.product .price,
+.woocommerce .price {
+	color: var(--marc);
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-weight: 700;
+}
+body.refungi-page.woocommerce .product__info p.price {
+	font-size: var(--fs-m);
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	color: var(--marc);
+}
 
 /* Cart table */
 .woocommerce table.shop_table {
@@ -71,13 +233,26 @@
 	float: none;
 	width: auto;
 }
-.woocommerce .quantity .qty {
+.woocommerce-cart table.cart .quantity .qty {
 	width: 72px;
 	text-align: center;
 	border: 1.25px solid var(--t24);
 	border-radius: 999px;
 	padding: 10px 8px;
 	background: #fff;
+}
+.woocommerce-cart table.cart .quantity .minus,
+.woocommerce-cart table.cart .quantity .plus {
+	background: #fff;
+	color: var(--marc);
+	border: 1px solid var(--t24);
+	border-radius: 999px;
+}
+.woocommerce-cart table.cart .quantity .minus:hover,
+.woocommerce-cart table.cart .quantity .plus:hover {
+	background: var(--marc);
+	color: #fff;
+	border-color: var(--marc);
 }
 
 /* Checkout columns, fields, order review */
@@ -112,7 +287,7 @@
 .bpost-shipping,
 .shippingmanager { max-width: 100%; }
 
-/* Stripe: hosted fields / iframes keep their own sizing. */
+/* Stripe & PayPal: hosted fields / iframes keep their own sizing. */
 .wc-stripe-elements-field,
 .stripe-card-element,
 #stripe-payment-data iframe { max-width: 100%; }
@@ -154,10 +329,12 @@
 .woocommerce ul.products::after { display: none; }
 .woocommerce ul.products li.product { width: auto; margin: 0; float: none; }
 .woocommerce ul.products li.product .woocommerce-loop-product__title { font-size: var(--fs-s); }
-.woocommerce .price { color: var(--marc); font-weight: 700; }
 
 /* Responsive parity with mockup flow layout */
 @media (max-width: 960px) {
 	.woocommerce-checkout .col2-set .col-1,
 	.woocommerce-checkout .col2-set .col-2 { float: none; width: 100%; }
+}
+@media (max-width: 640px) {
+	.woocommerce .product form.cart { flex-wrap: wrap; }
 }

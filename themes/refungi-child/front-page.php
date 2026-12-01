@@ -70,7 +70,7 @@ $box_url = refungi_child_page_url( 'box' );
 			<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi', 'refungi-child' ); ?>" width="1200" height="1600" loading="lazy">
 		</a>
 		<div class="split-card__body">
-			<h2 class="t-l" id="box-title"><?php echo $box ? esc_html( $box->get_name() ) : esc_html__( 'La box à pleurotes', 'refungi-child' ); ?></h2>
+			<h2 class="t-l" id="box-title"><?php esc_html_e( 'La box à pleurotes', 'refungi-child' ); ?></h2>
 			<p class="t-text"><?php esc_html_e( 'Posez-la sur une étagère, une table basse, un plan de travail. Ouvrez sa fenêtre, brumisez matin et soir : en une douzaine de jours, une grappe de pleurotes s’en échappe, plus vivante qu’un bouquet. Avant d’arriver chez vous, cette box a déjà eu une vie, celle d’un café bu à Bruxelles. Elle décore, puis elle se mange. Rien ne se perd.', 'refungi-child' ); ?></p>
 			<ul class="specs">
 				<li><?php esc_html_e( 'Marc de café collecté à Bruxelles', 'refungi-child' ); ?></li>

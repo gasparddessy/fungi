@@ -101,13 +101,26 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    var vh = window.innerHeight || document.documentElement.clientHeight;
+    }, { rootMargin: '0px 0px 80px 0px', threshold: 0.01 });
+    var checkVisible = function () {
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      revealEls.forEach(function (el) {
+        if (el.classList.contains('is-visible')) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top < vh + 40 && rect.bottom > -40) {
+          el.classList.add('is-visible');
+          io.unobserve(el);
+        }
+      });
+    };
     revealEls.forEach(function (el) {
-      // Déjà à l’écran au chargement (dont le haut de page) : visible tout de suite, avec son délai CSS
-      if (el.getBoundingClientRect().top < vh) el.classList.add('is-visible');
+      var rect = el.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < vh + 40) el.classList.add('is-visible');
       else io.observe(el);
     });
+    window.addEventListener('scroll', checkVisible, { passive: true });
+    window.addEventListener('load', checkVisible, { once: true });
   } else {
     revealEls.forEach(function (el) { el.classList.add('is-visible'); });
   }
@@ -254,6 +267,8 @@
         var prev = { src: main.getAttribute('src'), alt: main.alt };
         main.classList.add('is-swapping');
         setTimeout(function () {
+          main.removeAttribute('srcset'); main.removeAttribute('sizes');
+          thumb.removeAttribute('srcset'); thumb.removeAttribute('sizes');
           main.src = next.src; main.alt = next.alt;
           thumb.src = prev.src; thumb.alt = prev.alt;
           btn.setAttribute('aria-label', t('Afficher : {alt}', { alt: prev.alt }));
