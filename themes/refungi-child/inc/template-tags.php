@@ -30,13 +30,44 @@ function refungi_child_asset( $relative ) {
 }
 
 /**
+ * True on WooCommerce cart, checkout (incl. order-received / order-pay
+ * endpoints) and my-account pages, in every WPML language, because the
+ * check uses WooCommerce page assignment rather than URL slugs.
+ * These pages must never get the legal-article layout, the no-vt link
+ * interceptor, or other mockup chrome that could touch bpost Shipping
+ * Manager, Stripe, PayPal/WooPayments widgets or account navigation.
+ */
+function refungi_child_is_commerce_page() {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return false;
+	}
+	if ( function_exists( 'is_cart' ) && is_cart() ) {
+		return true;
+	}
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		return true;
+	}
+	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		return true;
+	}
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) {
+		return true;
+	}
+	return false;
+}
+
+/**
  * Resolve a refugi destination without hardcoding .html or any future
  * slug change (guide section 3 proposals vs live slugs in plan notes).
  * Falls back home so a missing page never 404s from chrome links.
  */
 function refungi_child_page_url( $key ) {
 	$slugs = array(
-		'box'    => array( 'la-box', 'de-box', 'the-box', 'boutique', 'shop', 'winkel' ),
+		// Dedicated La box page only. Shop slugs (boutique/shop/winkel)
+		// are deliberately absent: the live shop page exists and would
+		// win over the product fallback below, sending CTAs to the
+		// catalog instead of the kit product page.
+		'box'    => array( 'la-box', 'de-box', 'the-box' ),
 		'projet' => array( 'notre-projet', 'ons-project', 'our-project', 'projet', 'project' ),
 		'visites' => array( 'visites', 'bezoeken', 'visits', 'visites-guidees', 'guidedtours', 'rondleidingen' ),
 		'legal'  => array( 'mentions-legales', 'wettelijke-vermeldingen', 'legal-notices' ),
@@ -54,16 +85,10 @@ function refungi_child_page_url( $key ) {
 			return $url;
 		}
 	}
-	if ( isset( $slugs[ $key ] ) ) {
-		foreach ( $slugs[ $key ] as $slug ) {
-			$page = get_page_by_path( $slug );
-			if ( $page instanceof WP_Post ) {
-				return get_permalink( $page );
-			}
-		}
-	}
-	// Product page: first published product is the La box destination
-	// until a dedicated page exists. Price/name stay WooCommerce data.
+	// La box destination is the product itself, so CTAs land where
+	// woocommerce/single-product.php applies. Resolve the product
+	// before any page slug: a dedicated page is only a fallback for
+	// when WooCommerce has no published product yet.
 	if ( 'box' === $key && class_exists( 'WooCommerce' ) ) {
 		$products = get_posts(
 			array(
@@ -76,6 +101,14 @@ function refungi_child_page_url( $key ) {
 		);
 		if ( ! empty( $products ) ) {
 			return get_permalink( $products[0] );
+		}
+	}
+	if ( isset( $slugs[ $key ] ) ) {
+		foreach ( $slugs[ $key ] as $slug ) {
+			$page = get_page_by_path( $slug );
+			if ( $page instanceof WP_Post ) {
+				return get_permalink( $page );
+			}
 		}
 	}
 	return home_url( '/' );

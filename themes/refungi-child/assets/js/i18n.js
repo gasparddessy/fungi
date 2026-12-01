@@ -15,6 +15,7 @@
 	R.root = dict.root || '';
 	R.cartUrl = dict.cartUrl || '';
 	R.checkoutUrl = dict.checkoutUrl || '';
+	R.isCommerce = !!dict.isCommerce;
 	R.t = function (s, vars) {
 		var out = dict.strings && dict.strings[s] ? dict.strings[s] : s;
 		if (vars) {

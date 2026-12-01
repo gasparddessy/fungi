@@ -8,14 +8,21 @@ own folder is `refungi-child`. Do not deploy it over `bridge` or
 Version 0.2.0 prepares Dimitri's mockup design without activating
 anything by itself. Deploying the folder does not switch the theme;
 production keeps its currently active theme until someone activates
-Refungi Child in wp-admin after the Bpost + Stripe gate.
+Refungi Child in wp-admin after the Bpost + Stripe gate. Per the
+1 Dec 2026 independent review, the live active theme is Bridge
+Child (a v0.1 Refungi Child folder sits unused on the server), so
+the visual rollback is re-activating Bridge Child.
 
 ## What is inside
 
 - `header.php`, `footer.php`: mockup chrome, WPML footer switcher.
-- `front-page.php`, `page-notre-projet.php`, `page-visites.php`:
-  mockup pages. Visites renders Bookly/editor content; Visites prices
-  stay in Bookly.
+- `front-page.php`, `page-notre-projet.php`, `page-visites.php`
+  (plus slug aliases for the live translated Visites pages): mockup
+  pages. Visites renders Bookly/editor content; Visites prices
+  stay in Bookly. `page.php` sends WooCommerce cart, checkout and
+  account pages to a wide commerce layout, never the 760px legal
+  column, and the mockup button reset / no-vt link interceptor are
+  disabled or narrowed there.
 - `woocommerce/single-product.php`: La box layout around WooCommerce
   data and the standard add-to-cart form. Dynamic price only.
 - `woocommerce.php`, `inc/woocommerce.php`,

@@ -12,6 +12,16 @@
 .woocommerce .refungi-wc-wrap,
 .refungi-wc-wrap { padding-top: calc(var(--header-h) + 72px); }
 
+/* Cart/checkout/account pages already get their top spacing and
+   container from page.php (.refungi-wc-page): the wrapper hooks must
+   not add a second container indent or a second top padding there. */
+.refungi-wc-page .refungi-wc-wrap { padding-top: 0; }
+/* Commerce pages are never constrained by the legal-article layout,
+   even if a widget reuses a generic class name. */
+.refungi-wc-page { max-width: none; }
+.refungi-wc-page .woocommerce,
+.refungi-wc-page .woocommerce-account { max-width: none; }
+
 /* Notices stay visible, refugi radius. */
 .woocommerce-message,
 .woocommerce-info,

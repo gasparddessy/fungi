@@ -68,7 +68,12 @@ img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 [id] { scroll-margin-top: 120px; }
 a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+/* WordPress adaptation: the mockup reset also cleared background,
+   border and padding on every button. That can strip styling from
+   WooCommerce, bpost, Stripe and PayPal widget buttons, so only font,
+   colour and cursor are reset globally. The scoped resets for the
+   theme's own buttons live in assets/css/wordpress.css. */
+button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 input, textarea, select { font: inherit; color: inherit; }

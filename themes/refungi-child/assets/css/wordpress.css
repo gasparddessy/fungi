@@ -48,3 +48,16 @@ body.admin-bar .site-header { top: 32px; }
 
 /* Header cart link fallback when WooCommerce is inactive. */
 .cart-btn.is-disabled { opacity: .55; pointer-events: none; }
+
+/* Scoped button reset for the theme's own controls only (see the note
+   on the global button rule in style.css). Plugin and WooCommerce
+   buttons are never matched here, so bpost Shipping Manager, Stripe
+   and PayPal controls keep their own background, border and padding. */
+.burger { background: none; padding: 0; }
+.acc-head { background: none; border: 0; }
+.qty button { background: none; border: 0; padding: 0; }
+.gallery__thumb { border: 0; padding: 0; }
+.drawer .icon-btn,
+.icon-btn { background: none; }
+/* Mockup-styled submit buttons keep the pill look even as <button>. */
+button.btn { border: 1.25px solid var(--marc); }

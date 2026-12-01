@@ -13,10 +13,17 @@ gateway or shipping settings inside the theme.
 ## 0. Baseline before touching the theme
 
 - [ ] Active theme recorded (Appearance > Themes screenshot/name).
+      Expected today: Bridge Child active, Refungi Child installed
+      but unused. Rollback target is Bridge Child.
 - [ ] JetBackup full backup taken and restorable.
 - [ ] Product in cart is the live kit at 17,95 EUR (not 24,95 EUR).
 - [ ] Checkout is not served from page cache (place a test order and
       confirm totals, shipping and payment sections are fresh).
+      Confirm W3TC page-cache exclusions cover the real slugs
+      /panier-2/, /commander/, /mon-compte/ and WPML equivalents.
+      Leftover /checkout/ and /panier/ are already page-cached live
+      (pre-existing): exclude or retire them deliberately, never by
+      importing the 301 CSV and never with a full cache flush.
 - [ ] Stripe dashboard in the same mode (test/live) as the site
       setting being verified. Enabled methods recorded (expect
       Bancontact and iDEAL as seen live; note card wording vs actual

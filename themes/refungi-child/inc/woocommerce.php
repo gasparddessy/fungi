@@ -47,7 +47,9 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'refungi_child_cart_fragments' 
  */
 function refungi_child_wc_wrap_open() {
 	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_wc_endpoint_url( 'order-received' ) ) ) {
-		echo '<div class="container refungi-wc-wrap">';
+		// No .container here: page.php already provides the wide
+		// commerce container (see .refungi-wc-page).
+		echo '<div class="refungi-wc-wrap">';
 	}
 }
 function refungi_child_wc_wrap_close() {

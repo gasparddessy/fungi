@@ -71,7 +71,9 @@ Source reference: Dimitri mockup zip (FR/NL/EN HTML) and
 
 ## Still to do before any activation
 
-1. Phase 0 inventory on staging: confirm the active theme today,
+0. Correction (independent review, 1 Dec 2026): the live active theme is Bridge Child, not Refungi Child. A v0.1 Refungi Child folder already sits unused on the server. Merging would deploy into that unused folder and would not change the public site, but this PR must not be merged or deployed from here. Visual rollback after any future bad activation is re-activating **Bridge Child**, not an older Refungi Child.
+
+1. Phase 0 inventory on staging: confirm the active theme today (expected: Bridge Child),
    Bookly formulas and prices, Stripe enabled methods, PayPal
    Payments state, whether checkout is page-cached, and the
    `/visites/` attachment slug conflict (attachment 20286).

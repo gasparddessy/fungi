@@ -58,7 +58,16 @@ while ( have_posts() ) :
 		</div>
 
 		<div class="product__info">
-			<?php do_action( 'woocommerce_before_single_product_summary' ); ?>
+			<?php
+			// The custom refugi gallery replaces the default WC image
+			// block, so do not let woocommerce_before_single_product_summary
+			// print it a second time inside this column. Other callbacks
+			// on the hook (sale flash etc.) keep firing.
+			if ( has_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images' ) ) {
+				remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
+			}
+			do_action( 'woocommerce_before_single_product_summary' );
+			?>
 			<h1 class="t-l" id="product-title" data-reveal><?php the_title(); ?></h1>
 			<p class="price" data-reveal style="--d:.05s"><?php echo wp_kses_post( $product->get_price_html() ); ?></p>
 			<div class="t-text product__desc" data-reveal style="--d:.1s">
@@ -105,9 +114,19 @@ while ( have_posts() ) :
 					<div class="acc-panel" id="acc-livraison" role="region" aria-labelledby="acc-livraison-h"><div><p><?php esc_html_e( 'Les modes de livraison disponibles et leurs tarifs sont calculés à la commande selon ton adresse en Belgique.', 'refungi-child' ); ?></p></div></div>
 				</div>
 			</div>
-			<?php do_action( 'woocommerce_after_single_product_summary' ); ?>
 		</div>
 	</section>
+</div>
+
+<div class="container">
+	<?php
+	// Full-width below the buy column: product data tabs (including
+	// the description), upsells and related products. This hook used
+	// to fire inside the sticky .product__info column, which would
+	// squeeze tabs/related into 480px and duplicate the description
+	// printed separately. It now renders once, full width.
+	do_action( 'woocommerce_after_single_product_summary' );
+	?>
 </div>
 
 <section class="section container" aria-labelledby="howto-title">
@@ -180,14 +199,7 @@ while ( have_posts() ) :
 </section>
 
 <div class="container">
-	<?php
-	// Full WC description / tabs / related products keep rendering.
-	$content = $product->get_description();
-	if ( $content ) {
-		echo '<div class="section entry-content">' . wp_kses_post( wpautop( $content ) ) . '</div>';
-	}
-	do_action( 'woocommerce_after_single_product' );
-	?>
+	<?php do_action( 'woocommerce_after_single_product' ); ?>
 </div>
 <?php
 endwhile;

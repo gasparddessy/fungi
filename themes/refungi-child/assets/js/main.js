@@ -402,12 +402,19 @@
   });
 
   /* ------------------------------------------------------------------------
-     Transitions de page — repli quand View Transitions n'est pas supporté
+     Transitions de page - repli quand View Transitions n'est pas supporte.
+     Jamais sur les pages commerce WooCommerce (panier, commande,
+     compte, corps de page ou lien dans .woocommerce / #payment) :
+     aucun clic autour de bpost, Stripe ou du compte ne doit etre
+     intercepte ni retarde. Double garde avec le PHP, qui n'ajoute
+     pas la classe no-vt sur ces pages.
      ------------------------------------------------------------------------ */
-  if (doc.classList.contains('no-vt')) {
+  var isCommercePage = !!R.isCommerce || (document.body && /\bwoocommerce-(cart|checkout|account)\b/.test(document.body.className));
+  if (doc.classList.contains('no-vt') && !isCommercePage) {
     document.addEventListener('click', function (e) {
       if (reduced() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest('a[href]');
+      if (!a || a.closest('.woocommerce, #payment, .site-header, .drawer')) return;
       if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
       var url;
       try { url = new URL(a.getAttribute('href'), window.location.href); } catch (err) { return; }

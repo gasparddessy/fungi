@@ -98,6 +98,9 @@ function refungi_child_enqueue_scripts() {
 			'root'        => trailingslashit( $theme_uri ),
 			'cartUrl'     => $is_wc && function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '',
 			'checkoutUrl' => $is_wc && function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : '',
+			// Commerce pages (cart/checkout/account, any language) are
+			// excluded from the no-vt link interceptor in main.js.
+			'isCommerce'  => refungi_child_is_commerce_page(),
 			// JS-created strings, FR source keys (mockup js/i18n.js).
 			// NL/EN overrides belong in WPML String Translation; the
 			// CSV reference ships in docs/traductions-fr-nl-en.csv.
@@ -142,11 +145,17 @@ function refungi_child_favicon_fallback() {
 add_action( 'wp_head', 'refungi_child_favicon_fallback', 2 );
 
 /**
- * Early js/no-vt class (same behaviour as the mockup head snippet).
- * Printed by header.php before styles through this hook order; kept as
- * a tiny inline script, no external request.
+ * Early js class (same behaviour as the mockup head snippet).
+ * The no-vt fallback class is never added on WooCommerce cart,
+ * checkout or account pages: main.js uses it to intercept same-origin
+ * link clicks with a 300ms delayed navigation, and nothing may delay
+ * or re-route clicks around bpost, Stripe or account widgets there.
  */
 function refungi_child_js_class() {
-	echo "<script>document.documentElement.classList.add('js');if(!('onpagereveal' in window))document.documentElement.classList.add('no-vt');</script>\n";
+	echo "<script>document.documentElement.classList.add('js');";
+	if ( ! refungi_child_is_commerce_page() ) {
+		echo "if(!('onpagereveal' in window))document.documentElement.classList.add('no-vt');";
+	}
+	echo "</script>\n";
 }
 add_action( 'wp_head', 'refungi_child_js_class', 1 );
