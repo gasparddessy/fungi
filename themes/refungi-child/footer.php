@@ -1,9 +1,10 @@
 <?php
 /**
  * Refungi footer (mockup site-footer).
- * Language switcher comes from WPML. Instagram/LinkedIn stay data-todo
- * placeholders (guide section 11) and are not linked until real URLs
- * are supplied. Bio label and AI notice are mockup content (s.9-10).
+ * Language switcher comes from WPML. Instagram points at the public
+ * profile (same markup in FR, NL and EN). LinkedIn stays a data-todo
+ * placeholder until a real URL is supplied. Bio label and AI notice
+ * are mockup content (s.9-10).
  *
  * @package Refungi_Child
  */
@@ -48,7 +49,7 @@ $refungi_address = refungi_child_farm_address_lines();
 		<?php endif; ?>
 		<div class="site-footer__aside">
 			<ul class="site-footer__links" role="list">
-				<li><a href="#" data-todo="lien Instagram">Instagram</a></li>
+				<li><a href="<?php echo esc_url( 'https://www.instagram.com/refungi_bxl/' ); ?>" target="_blank" rel="noopener">Instagram</a></li>
 				<li><a href="#" data-todo="lien LinkedIn">LinkedIn</a></li>
 				<li><a href="mailto:hello@refungi.be"><?php esc_html_e( 'Contact', 'refungi-child' ); ?></a></li>
 			</ul>
