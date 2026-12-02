@@ -67,7 +67,7 @@ Source reference: Dimitri mockup zip (FR/NL/EN HTML) and
   The public card is the request form. Bookly stays installed and
   its plugin files are not edited; its shortcode output is suppressed
   on the Visites pages.
-- Instagram and LinkedIn footer links stay `data-todo` placeholders.
+- Instagram footer link points to https://www.instagram.com/refungi_bxl/. LinkedIn stays a `data-todo` placeholder.
 
 ## Still to do before any activation
 
