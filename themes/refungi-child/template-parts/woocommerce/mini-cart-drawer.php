@@ -22,9 +22,5 @@ if ( function_exists( 'WC' ) && WC()->cart ) {
 			<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg>
 		</button>
 	</div>
-	<div class="drawer__body">
-		<div class="refungi-drawer-cart" data-refungi-drawer-body>
-			<?php if ( function_exists( 'woocommerce_mini_cart' ) ) { woocommerce_mini_cart(); } ?>
-		</div>
-	</div>
+	<?php echo refungi_child_drawer_cart_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the markup helper. ?>
 </aside>

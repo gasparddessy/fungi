@@ -160,6 +160,14 @@ body.refungi-page .fullbleed {
 body.refungi-page .section {
 	margin-top: var(--section) !important;
 }
+/* Bridge sets section.section { padding: 50px 0 }. That extra 50px
+   above and below stacks on --section and turns the mockup gap
+   (120 / 77 / 72) into 220 / 177 / 172. Horizontal padding stays
+   on .container. */
+body.refungi-page section.section {
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+}
 body.refungi-page .container .media,
 body.refungi-page .container .gallery,
 body.refungi-page .life {
