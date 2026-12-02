@@ -104,7 +104,13 @@ body.refungi-page .fullbleed__title h2,
 body.refungi-page .fullbleed__title h3,
 body.refungi-page .fullbleed__title p { color: #fff !important; }
 
-/* Container width: beat Bridge .container overrides (not .fullbleed) */
+/* Container width and gutter. Bridge sets .container { padding: 0; width: 100%;
+   position: relative; z-index: 100 }, which drops the mockup gutter and paints
+   page blocks above the fixed header (70) and the mobile menu (60).
+   padding-inline is kept, and the physical sides are set as well so a later
+   padding-left / padding-right cannot zero the gutter. box-sizing is forced
+   so width: 100% includes that gutter instead of spilling past the viewport.
+   Full-bleed shells (.hero-img, .hero-home, .fullbleed) are not .container. */
 body.refungi-page .container,
 body.refungi-page section.container,
 body.refungi-page .faq.container,
@@ -113,8 +119,61 @@ body.refungi-page .site-footer .container {
 	max-width: calc(var(--container) + 2 * var(--gutter)) !important;
 	margin-inline: auto !important;
 	padding-inline: var(--gutter) !important;
-	box-sizing: border-box;
+	padding-left: var(--gutter) !important;
+	padding-right: var(--gutter) !important;
+	box-sizing: border-box !important;
 }
+
+/* Mockup blocks only. Do not drop z-index on every Bridge .container:
+   older pages still use that stacking to keep copy above LayerSlider. */
+body.refungi-page section.section.container,
+body.refungi-page .refungi-product-wrap,
+body.refungi-page .refungi-wc-page,
+body.refungi-page .refungi-wc-wrap {
+	position: static !important;
+	z-index: auto !important;
+}
+
+/* Hero copy and the full-bleed title stay above their photos, and below
+   the header and the mobile menu. */
+body.refungi-page .hero-home__inner,
+body.refungi-page .hero-img__content {
+	position: relative !important;
+	z-index: 2 !important;
+}
+body.refungi-page .fullbleed__title {
+	position: relative !important;
+	z-index: 1 !important;
+}
+
+/* Intentional full-bleed: never add a horizontal inset. */
+body.refungi-page .hero-home,
+body.refungi-page .hero-img,
+body.refungi-page .fullbleed {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+/* Section rhythm. A later Bridge margin reset was flattening the gap
+   between blocks. .life keeps padding-inline: 0 below 1240px (style.css);
+   its photos sit inside this padded .container, so they are not full-bleed. */
+body.refungi-page .section {
+	margin-top: var(--section) !important;
+}
+body.refungi-page .container .media,
+body.refungi-page .container .gallery,
+body.refungi-page .life {
+	max-width: 100%;
+}
+
+/* Header, mobile menu and cart drawer stay above page content.
+   Order when open: drawer, overlay, header, menu. The burger stays
+   tappable, and the drawer still covers the header. */
+body.refungi-page .mobile-menu { z-index: 1990 !important; }
+body.refungi-page .site-header { z-index: 2000 !important; }
+body.refungi-page .drawer-overlay { z-index: 2050 !important; }
+body.refungi-page .drawer { z-index: 2100 !important; }
+body.refungi-page .skip-link { z-index: 2200 !important; }
 body.refungi-page p { font-size: 15px; line-height: 1.6; color: inherit; }
 body.refungi-page p.t-lead { font-size: var(--fs-lead); line-height: 1.5; color: var(--t72); }
 body.refungi-page p.t-text { font-size: 15px; line-height: 1.6; color: var(--t72); }
