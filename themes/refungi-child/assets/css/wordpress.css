@@ -231,6 +231,16 @@ body.refungi-page .site-footer__address a { color: #fff !important; }
 body.refungi-page .lang-switch a[aria-current] { color: var(--marc); }
 body.refungi-page .site-footer .lang-switch a[aria-current] { color: var(--marc) !important; background: #fff; }
 
+/* Hu-manity's small settings button (#hu-revoke) is fixed bottom-left
+   and covers FR / NL / EN once the footer stacks. Move that button to
+   the right. The consent banner is #hu and stays bottom-left. */
+@media (max-width: 960px) {
+	body.refungi-page #hu-revoke.hu-position-bottom-left {
+		left: auto !important;
+		right: var(--hu-revokeMarginX, 25px) !important;
+	}
+}
+
 /* Generic page fallback */
 .refungi-entry { max-width: 760px; }
 .refungi-entry h2 { margin-top: 48px; }
