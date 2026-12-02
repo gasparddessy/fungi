@@ -359,6 +359,59 @@ body.refungi-page .legal .vc_sep_line,
 body.refungi-legal-page .entry-content .vc_sep_line {
 	border-color: transparent !important;
 }
+
+/* Live check after 0.2.4: the beige and the width were not on the
+   .vc_row itself. WPBakery prints a generated class on the column
+   (.vc_column-inner.vc_custom_…{background-color:#fcf6ed !important})
+   and Bridge gives .section_inner a fixed 1100px grid width, so the
+   row rules above painted a 760px article whose insides still broke
+   out beige and 1100px wide. Kill the background on the whole
+   structural chain and the fixed grid width, scoped to legal pages.
+   The article itself stays white, so transparent reads as white. */
+body.refungi-page .legal .wpb-content-wrapper,
+body.refungi-legal-page .entry-content .wpb-content-wrapper {
+	max-width: 100%;
+}
+body.refungi-page .legal .vc_row,
+body.refungi-page .legal .section_inner,
+body.refungi-page .legal .wpb_column,
+body.refungi-page .legal .vc_column-inner,
+body.refungi-page .legal [class*="vc_custom_"],
+body.refungi-legal-page .entry-content .vc_row,
+body.refungi-legal-page .entry-content .section_inner,
+body.refungi-legal-page .entry-content .wpb_column,
+body.refungi-legal-page .entry-content .vc_column-inner,
+body.refungi-legal-page .entry-content [class*="vc_custom_"] {
+	background-color: transparent !important;
+	background-image: none !important;
+}
+body.refungi-page .legal .section_inner,
+body.refungi-page .legal .section_inner_margin,
+body.refungi-legal-page .entry-content .section_inner,
+body.refungi-legal-page .entry-content .section_inner_margin {
+	width: auto !important;
+	max-width: 100% !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}
+
+/* The builder content repeats the page title as its first heading
+   (an h1 inside the first text column, under the theme h1.t-l that
+   template-legal.php already prints). Hide only that duplicate;
+   every section heading after it stays. */
+body.refungi-page .legal .wpb_text_column:first-of-type h1,
+body.refungi-legal-page .entry-content .wpb_text_column:first-of-type h1 {
+	display: none !important;
+}
+
+/* Bridge separator under the duplicate title: a 1px rule with an
+   inline green background (#779b2b). Make it invisible; the spacing
+   around it is left alone. */
+body.refungi-page .legal .separator,
+body.refungi-legal-page .entry-content .separator {
+	background-color: transparent !important;
+	border-color: transparent !important;
+}
 body.refungi-page .legal .vc_text_separator,
 body.refungi-page .legal .vc_separator,
 body.refungi-legal-page .entry-content .vc_text_separator,

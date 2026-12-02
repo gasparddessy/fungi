@@ -60,10 +60,15 @@
 		});
 		$(document.body).on('added_to_cart', function () {
 			try { sessionStorage.removeItem(OPEN_CART_KEY); } catch (err) {}
-			// WC refreshes fragments itself; open once they land.
-			$(document.body).one('wc_fragments_refreshed', function () {
-				setTimeout(open, 120);
-			});
+			// Open directly. WooCommerce applies the response
+			// fragments before it triggers added_to_cart, so the
+			// drawer body is already fresh here. Waiting for the
+			// next wc_fragments_refreshed missed the opening on
+			// live: the cart-fragments listener is bound before
+			// this one and can fire that event during this same
+			// added_to_cart dispatch, before a .one() registered
+			// here would ever see it (0.2.4 live check).
+			setTimeout(open, 120);
 		});
 		$(document.body).on('wc_fragments_refreshed', function () {
 			var $count = $('[data-cart-count]');
