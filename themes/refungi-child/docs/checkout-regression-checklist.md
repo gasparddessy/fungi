@@ -43,8 +43,14 @@ gateway or shipping settings inside the theme.
 - [ ] Cart at exactly 960px (0.2.5): totals card stacks below the
       line items in one column (Bridge floats it right at 26.3%
       otherwise); PayPal express button still shows on the cart.
-- [ ] Home AJAX add (0.2.5): drawer opens by itself after the add,
-      not only after clicking the header cart button.
+- [ ] Home AJAX add (0.2.6): after W3TC page + minify purge, test in a
+      fresh incognito window (or with DevTools "Disable cache" on first
+      load so no pre-0.2.6 `45cf2.js` minify bundle is served from the
+      1-year browser cache). Scroll to the home kit card (header hidden),
+      click "Ajouter au panier": no reload/redirect, drawer slides open
+      automatically with `.is-empty` cleared, kit item + subtotal shown,
+      and header count incremented even when marketing cookies / `fbq`
+      are blocked.
 - [ ] Change quantity in the drawer and on the cart page: totals
       refresh through WooCommerce fragments, no stale price.
 - [ ] Remove the item: empty state shows, count hides.
