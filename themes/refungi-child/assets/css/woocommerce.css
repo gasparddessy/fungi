@@ -665,6 +665,27 @@ body.refungi-page .woocommerce-checkout h3 {
 	letter-spacing: normal !important;
 }
 
+/* Cart at exactly 960px (live check after 0.2.4): the two-column
+   grid above only starts at 961px, but Bridge floats the totals
+   card beside the form at and below 960px with a more specific
+   rule (.woocommerce div.cart-collaterals div.cart_totals {
+   float: right; width: 26.3% }) than the single-column rules this
+   file had. Force one column at 960px and below. Coupon, PayPal
+   express and the shipping calculator stay inside these blocks. */
+@media (max-width: 960px) {
+	body.refungi-page.woocommerce-cart .woocommerce,
+	body.refungi-page.woocommerce-cart .woocommerce form.woocommerce-cart-form,
+	body.refungi-page.woocommerce-cart .woocommerce div.cart-collaterals,
+	body.refungi-page.woocommerce-cart .woocommerce div.cart-collaterals div.cart_totals {
+		float: none !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	body.refungi-page.woocommerce-cart .woocommerce div.cart-collaterals div.cart_totals {
+		position: static;
+	}
+}
+
 @media (max-width: 640px) {
 	.woocommerce-cart table.cart td.product-thumbnail { width: 80px; padding-right: 16px; }
 	.woocommerce-cart table.cart td.product-thumbnail img { width: 80px; border-radius: 12px; }

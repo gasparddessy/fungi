@@ -40,6 +40,11 @@ gateway or shipping settings inside the theme.
 - [ ] Cart page (FR/NL/EN): "Mon panier" / "Mijn mandje" / "My basket"
       heading, mockup line rows and summary card; coupon and update
       buttons still apply / refresh, shipping calculator still works.
+- [ ] Cart at exactly 960px (0.2.5): totals card stacks below the
+      line items in one column (Bridge floats it right at 26.3%
+      otherwise); PayPal express button still shows on the cart.
+- [ ] Home AJAX add (0.2.5): drawer opens by itself after the add,
+      not only after clicking the header cart button.
 - [ ] Change quantity in the drawer and on the cart page: totals
       refresh through WooCommerce fragments, no stale price.
 - [ ] Remove the item: empty state shows, count hides.
@@ -112,7 +117,10 @@ gateway or shipping settings inside the theme.
       375px no payment element extends past the right edge.
 - [ ] Legal pages and CGV (FR/NL/EN): white 760px left-aligned
       article, no beige WPBakery band, no horizontal overflow at
-      375px, wording unchanged.
+      375px, wording unchanged. The beige lives on the WPBakery
+      column (.vc_column-inner.vc_custom_…) and the 1100px width on
+      Bridge .section_inner, not on .vc_row (0.2.5); the builder's
+      duplicate first h1 stays hidden under the theme title.
 - [ ] Header stays fixed at 960px and 375px, hides on scroll down
       and returns on scroll up; mobile menu, cart drawer and
       skip-link still stack above it.
