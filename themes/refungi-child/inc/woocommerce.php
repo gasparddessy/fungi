@@ -105,6 +105,12 @@ function refungi_child_wc_wrap_open() {
 		// commerce container (see .refungi-wc-page).
 		echo '<div class="refungi-wc-wrap">';
 		refungi_child_wc_steps_bar();
+		$is_order_received = function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' );
+		if ( is_cart() ) {
+			echo '<div class="flow-head"><h1 class="t-xl">' . esc_html__( 'Mon panier', 'refungi-child' ) . '</h1></div>';
+		} elseif ( ! $is_order_received ) {
+			echo '<div class="flow-head"><h1 class="t-xl">' . esc_html__( 'Finaliser ma commande', 'refungi-child' ) . '</h1></div>';
+		}
 	}
 }
 function refungi_child_wc_wrap_close() {
@@ -322,3 +328,35 @@ function refungi_child_checkout_fields_fr( $fields ) {
 	return $fields;
 }
 add_filter( 'woocommerce_checkout_fields', 'refungi_child_checkout_fields_fr' );
+
+/**
+ * The bpost plugin prints its checkout heading in English on the FR
+ * and NL checkout. The plugin itself is never edited: this theme-side
+ * gettext pass only recognises that one exact source string, only on
+ * checkout, and replaces it with the theme wording for the current
+ * language. Every other string keeps its incoming translation
+ * untouched, and EN keeps the plugin wording.
+ *
+ * @param string $translation Current translated text.
+ * @param string $text        Original source string.
+ * @param string $domain      Text domain of the string.
+ * @return string
+ */
+function refungi_child_bpost_checkout_heading( $translation, $text, $domain ) {
+	unset( $domain );
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+		return $translation;
+	}
+	if ( 'bpost shipping details' !== strtolower( trim( (string) $text ) ) ) {
+		return $translation;
+	}
+	$lang = function_exists( 'refungi_child_current_language' ) ? refungi_child_current_language() : 'fr';
+	if ( 'nl' === $lang ) {
+		return 'Leveringsgegevens bpost';
+	}
+	if ( 'fr' === $lang ) {
+		return 'Détails de livraison bpost';
+	}
+	return $translation;
+}
+add_filter( 'gettext', 'refungi_child_bpost_checkout_heading', 20, 3 );

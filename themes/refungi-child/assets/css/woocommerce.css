@@ -432,6 +432,246 @@ body.refungi-page .woocommerce-checkout h3 {
 	text-transform: none !important;
 }
 
+/* Cart and checkout flow (mockup panier.html / commande.html).
+   Visual only, same rule as the header of this file: coupon field,
+   shipping calculator, bpost widget, Stripe / PayPal fields and the
+   place-order button all stay present and clickable. WooCommerce
+   heading wording is not renamed here (Woo / WPML own it); the
+   mockup step numbers are added as CSS ::before markers, and no
+   checkout DOM node is moved. */
+
+/* Cart: line items left, sticky summary card right (mockup .flow). */
+@media (min-width: 961px) {
+	.woocommerce-cart .refungi-wc-wrap .woocommerce {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+		gap: clamp(40px, 5.3vw, 80px);
+		align-items: start;
+	}
+	.woocommerce-cart .refungi-wc-wrap .woocommerce-notices-wrapper { grid-column: 1 / -1; }
+	.woocommerce-cart .cart-collaterals .cart_totals { position: sticky; top: 120px; }
+}
+.woocommerce-cart .cart-collaterals { float: none; width: auto; }
+
+/* Cart lines: mockup .lines--page rows, no outer table card. */
+.woocommerce-cart table.shop_table.cart { border: 0; border-radius: 0; overflow: visible; }
+.woocommerce-cart table.cart thead {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.woocommerce-cart table.cart tbody tr.cart_item td {
+	padding: 28px 0;
+	border-top: 1px solid var(--filet);
+	vertical-align: top;
+}
+.woocommerce-cart table.cart td.product-thumbnail { width: 120px; padding-right: 24px; }
+.woocommerce-cart table.cart td.product-thumbnail img { width: 120px; height: auto; border-radius: 16px; }
+.woocommerce-cart table.cart td.product-name a {
+	font-weight: 700;
+	font-size: var(--fs-s);
+	line-height: 1.2;
+	letter-spacing: -0.005em;
+	text-transform: none;
+	color: var(--marc);
+}
+.woocommerce-cart table.cart td.product-subtotal {
+	font-weight: 700;
+	font-size: var(--fs-s);
+	line-height: 1.2;
+	white-space: nowrap;
+	text-align: right;
+}
+.woocommerce-cart table.cart td.actions { padding: 20px 0 4px; border-top: 1px solid var(--filet); }
+.woocommerce-cart table.cart td.actions .coupon input.input-text {
+	border: 1.25px solid var(--t24);
+	border-radius: 999px;
+	background: #fff;
+	padding: 12px 18px;
+	min-height: 46px;
+}
+.woocommerce-cart .woocommerce-cart-form button[name="apply_coupon"],
+.woocommerce-cart .woocommerce-cart-form button[name="update_cart"] {
+	background: transparent;
+	border-color: var(--marc);
+	color: var(--marc);
+}
+.woocommerce-cart .woocommerce-cart-form button[name="apply_coupon"]:hover,
+.woocommerce-cart .woocommerce-cart-form button[name="update_cart"]:hover {
+	background: var(--marc);
+	border-color: var(--marc);
+	color: #fff;
+}
+
+/* Cart summary card (mockup .summary). The shipping calculator stays
+   visible inside it; only its field and button chrome is restyled. */
+.woocommerce-cart .cart-collaterals .cart_totals h2 {
+	font-size: var(--fs-m);
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	margin-bottom: 20px;
+}
+.woocommerce-cart .cart_totals .order-total th,
+.woocommerce-cart .cart_totals .order-total td {
+	border-top: 1px solid var(--t24);
+	padding-top: 20px;
+	font-weight: 700;
+}
+.woocommerce-cart .shipping-calculator-button {
+	font-weight: 600;
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.woocommerce-cart .shipping-calculator-form input.input-text,
+.woocommerce-cart .shipping-calculator-form select {
+	border: 0;
+	border-bottom: 1px solid var(--marc);
+	border-radius: 0;
+	background: transparent;
+	padding: 0 0 12px;
+	min-height: 42px;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+/* Checkout: numbered cards. 01 billing, 02 shipping heading inside
+   the same customer card, 03 order review (items, shipping choice
+   and payment stay inside it, exactly where WooCommerce puts them). */
+.woocommerce-checkout #customer_details,
+.woocommerce-checkout #order_review {
+	min-width: 0;
+	box-sizing: border-box;
+	border: 1px solid var(--filet);
+	border-radius: 32px;
+	padding: 40px;
+	background: #fff;
+	box-shadow: var(--shadow);
+}
+.woocommerce-checkout #order_review {
+	background: var(--gris);
+	box-shadow: none;
+}
+@media (min-width: 961px) {
+	.woocommerce-checkout form.checkout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+		gap: clamp(40px, 5.3vw, 80px);
+		align-items: start;
+	}
+	.woocommerce-checkout #customer_details { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
+	.woocommerce-checkout #order_review_heading { grid-column: 2; grid-row: 1; align-self: end; }
+	.woocommerce-checkout #order_review { grid-column: 2; grid-row: 2; margin-top: 0; position: sticky; top: 120px; }
+	.woocommerce-checkout form.checkout > * { min-width: 0; }
+}
+.woocommerce-checkout #customer_details .col-1 h3::before,
+.woocommerce-checkout #customer_details .col-2 h3::before,
+.woocommerce-checkout #order_review_heading::before {
+	display: inline-block;
+	margin-right: 14px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--t40);
+	letter-spacing: 0;
+}
+.woocommerce-checkout #customer_details .col-1 h3::before { content: "01"; }
+.woocommerce-checkout #customer_details .col-2 h3::before { content: "02"; }
+.woocommerce-checkout #order_review_heading::before { content: "03"; }
+.woocommerce-checkout #customer_details h3,
+.woocommerce-checkout #order_review_heading {
+	font-size: var(--fs-m);
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	text-transform: none;
+}
+
+/* bpost heading: the plugin wording is handled in inc/woocommerce.php
+   (theme-side gettext, plugin untouched). This only gives any h2 the
+   plugin prints on checkout the mockup heading style. */
+.woocommerce-checkout form.checkout h2 {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: var(--fs-s);
+	line-height: 1.2;
+	letter-spacing: -0.005em;
+	color: var(--marc);
+	text-transform: none;
+}
+
+/* Checkout coupon chrome: kept, restyled to the mockup buttons. */
+.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info { text-transform: none; }
+.woocommerce-checkout .woocommerce-form-coupon-toggle .showcoupon {
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.woocommerce-checkout form.checkout_coupon {
+	border: 1px solid var(--filet);
+	border-radius: 24px;
+	background: #fff;
+	padding: 24px;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.woocommerce-checkout form.checkout_coupon input.input-text {
+	border: 0;
+	border-bottom: 1px solid var(--marc);
+	border-radius: 0;
+	background: transparent;
+	padding: 0 0 12px;
+	min-height: 42px;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.woocommerce-checkout form.checkout_coupon button[name="apply_coupon"] {
+	background: transparent;
+	border-color: var(--marc);
+	color: var(--marc);
+}
+.woocommerce-checkout form.checkout_coupon button[name="apply_coupon"]:hover {
+	background: var(--marc);
+	color: #fff;
+}
+
+/* Payment containment at phone width (CSS only). Three empty ~83px
+   divs printed inside the payment block reached x=381 at a 375px
+   viewport. Contain every payment descendant by width; nothing is
+   hidden, moved or clipped, so Stripe / PayPal hosted fields keep
+   their full height and remain usable. */
+.woocommerce-checkout #payment,
+.woocommerce-checkout #payment * {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+.woocommerce-checkout #payment ul.payment_methods li,
+.woocommerce-checkout #payment .payment_box,
+.woocommerce-checkout #payment div:empty {
+	min-width: 0;
+}
+.woocommerce-checkout #payment ul.payment_methods li > div,
+.woocommerce-checkout #payment .payment_method_paypal > div {
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* Mini-cart drawer: product names in normal casing (mockup
+   .lines--mini), never forced uppercase by Bridge. */
+.drawer .mini_cart_item a,
+.drawer .woocommerce-mini-cart-item a {
+	text-transform: none !important;
+	letter-spacing: normal !important;
+}
+
+@media (max-width: 640px) {
+	.woocommerce-cart table.cart td.product-thumbnail { width: 80px; padding-right: 16px; }
+	.woocommerce-cart table.cart td.product-thumbnail img { width: 80px; border-radius: 12px; }
+	.woocommerce-checkout #customer_details,
+	.woocommerce-checkout #order_review { padding: 28px 22px; border-radius: 24px; }
+}
+
 /* Overflow guards */
 body.refungi-page .woocommerce,
 body.refungi-page .refungi-wc-page img,
