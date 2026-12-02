@@ -398,9 +398,28 @@ body.refungi-legal-page .entry-content .section_inner_margin {
 /* The builder content repeats the page title as its first heading
    (an h1 inside the first text column, under the theme h1.t-l that
    template-legal.php already prints). Hide only that duplicate;
-   every section heading after it stays. */
+   every section heading after it stays. Also collapse the builder's
+   top spacing and decorative separator/empty-space right beneath that
+   hidden duplicate h1 so no blank white band sits above the first h2. */
 body.refungi-page .legal .wpb_text_column:first-of-type h1,
 body.refungi-legal-page .entry-content .wpb_text_column:first-of-type h1 {
+	display: none !important;
+}
+body.refungi-page .legal .vc_row:first-child,
+body.refungi-legal-page .entry-content .vc_row:first-child {
+	margin-top: 0 !important;
+	padding-top: 0 !important;
+}
+body.refungi-page .legal .vc_row:first-child .vc_column-inner,
+body.refungi-legal-page .entry-content .vc_row:first-child .vc_column-inner {
+	padding-top: 0 !important;
+}
+body.refungi-page .legal .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child),
+body.refungi-page .legal .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child) + .separator,
+body.refungi-page .legal .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child) + .separator + .vc_empty_space,
+body.refungi-legal-page .entry-content .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child),
+body.refungi-legal-page .entry-content .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child) + .separator,
+body.refungi-legal-page .entry-content .wpb_text_column:first-of-type:has(> .wpb_wrapper > h1:only-child) + .separator + .vc_empty_space {
 	display: none !important;
 }
 
