@@ -3,8 +3,9 @@
  * WooCommerce integration: fragments, drawer, stepped progress UI, wrappers.
  * Visual and structural glue only. This file never registers a payment
  * gateway, never registers or alters a shipping method or rate, never
- * changes a price; only FR checkout label/placeholder wording (keys,
- * required flags, types unchanged). Live engines stay:
+ * changes a price; checkout labels stay as they are, and placeholders
+ * use the mockup wording in FR, NL and EN. Required flags and field
+ * types are unchanged. Live engines stay:
  * bpost Shipping Manager, Stripe (as configured), PayPal, bank transfer.
  *
  * @package Refungi_Child
@@ -36,17 +37,59 @@ function refungi_child_cart_fragments( $fragments ) {
 	<?php
 	$fragments['[data-drawer-count]'] = ob_get_clean();
 
-	ob_start();
-	echo '<div class="refungi-drawer-cart" data-refungi-drawer-body>';
-	if ( function_exists( 'woocommerce_mini_cart' ) ) {
-		woocommerce_mini_cart();
-	}
-	echo '</div>';
-	$fragments['[data-refungi-drawer-body]'] = ob_get_clean();
+	$fragments['[data-refungi-drawer-body]'] = refungi_child_drawer_cart_markup();
 
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'refungi_child_cart_fragments' );
+
+/**
+ * Mini-cart drawer body and foot. WooCommerce still renders the line
+ * items (woocommerce_mini_cart). The foot is the mockup order: subtotal
+ * from the live cart, a delivery note with no rate, Checkout, then
+ * View cart. The default WC total and buttons are hidden in CSS so
+ * this does not remove their hooks.
+ *
+ * @return string
+ */
+function refungi_child_drawer_cart_markup() {
+	ob_start();
+	echo '<div class="refungi-drawer-cart" data-refungi-drawer-body>';
+	echo '<div class="drawer__body">';
+	if ( function_exists( 'woocommerce_mini_cart' ) ) {
+		woocommerce_mini_cart();
+	}
+	echo '</div>';
+	refungi_child_drawer_foot();
+	echo '</div>';
+	return ob_get_clean();
+}
+
+/**
+ * Drawer footer. Subtotal is WooCommerce's formatted cart subtotal.
+ * The note does not set a shipping price or a shipping method.
+ */
+function refungi_child_drawer_foot() {
+	$cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '';
+	$checkout_url = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : '';
+	$subtotal     = '';
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		$subtotal = WC()->cart->get_cart_subtotal();
+	}
+	?>
+	<div class="drawer__foot">
+		<dl>
+			<div class="summary__row">
+				<dt><?php esc_html_e( 'Sous-total', 'refungi-child' ); ?></dt>
+				<dd class="t-ink drawer__subtotal"><?php echo wp_kses_post( $subtotal ); ?></dd>
+			</div>
+		</dl>
+		<p class="t-small drawer__ship"><?php esc_html_e( 'Envoi par la poste en Belgique, ou retrait gratuit à la ferme : tu choisis à l’étape suivante.', 'refungi-child' ); ?></p>
+		<a class="btn btn--primary btn--block" href="<?php echo esc_url( $checkout_url ); ?>"><?php esc_html_e( 'Commander', 'refungi-child' ); ?></a>
+		<a class="btn btn--outline btn--block" href="<?php echo esc_url( $cart_url ); ?>"><?php esc_html_e( 'Voir le panier', 'refungi-child' ); ?></a>
+	</div>
+	<?php
+}
 
 /**
  * Render Dimitri's visual stepped progress indicator (Panier -> Informations
@@ -165,6 +208,30 @@ function refungi_child_cart_item_display_name( $name, $cart_item, $cart_item_key
 add_filter( 'woocommerce_cart_item_name', 'refungi_child_cart_item_display_name', 10, 3 );
 
 /**
+ * Kit thumbnails in the cart, the mini-cart drawer and the checkout
+ * review. Display only: the product's featured image in the media
+ * library is not changed. FR 2981, NL 3875, EN 52055.
+ *
+ * @param string $thumbnail     Image HTML from WooCommerce.
+ * @param array  $cart_item     Cart line.
+ * @param string $cart_item_key Cart key.
+ * @return string
+ */
+function refungi_child_kit_cart_thumbnail( $thumbnail, $cart_item, $cart_item_key ) {
+	unset( $cart_item_key );
+	$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+	if ( ! $product || ! function_exists( 'refungi_child_is_kit_product' ) || ! refungi_child_is_kit_product( $product ) ) {
+		return $thumbnail;
+	}
+	if ( ! function_exists( 'refungi_child_asset' ) ) {
+		return $thumbnail;
+	}
+	$alt = __( 'La box à pleurotes Refungi, vue de trois quarts', 'refungi-child' );
+	return '<img src="' . esc_url( refungi_child_asset( 'img/packshot.jpg' ) ) . '" alt="' . esc_attr( $alt ) . '" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" width="120" height="160" />';
+}
+add_filter( 'woocommerce_cart_item_thumbnail', 'refungi_child_kit_cart_thumbnail', 10, 3 );
+
+/**
  * Kit product quantity input bounds (display attrs only).
  *
  * @param array       $args    Quantity input args.
@@ -248,7 +315,7 @@ function refungi_child_default_address_fields_fr( $fields ) {
 		),
 		'address_1'  => array(
 			'label'       => 'Adresse',
-			'placeholder' => 'Adresse',
+			'placeholder' => 'Rue et numéro',
 		),
 		'address_2'  => array(
 			'label'       => 'Complément d’adresse',
@@ -256,7 +323,7 @@ function refungi_child_default_address_fields_fr( $fields ) {
 		),
 		'city'       => array(
 			'label'       => 'Ville',
-			'placeholder' => 'Ville',
+			'placeholder' => 'Commune',
 		),
 		'state'      => array(
 			'label'       => 'Province',
@@ -312,22 +379,195 @@ function refungi_child_checkout_fields_fr( $fields ) {
 		foreach ( $address_labels as $key => $label ) {
 			$field_key = $section . '_' . $key;
 			if ( isset( $fields[ $section ][ $field_key ] ) ) {
-				$fields[ $section ][ $field_key ]['label']       = $label;
-				$fields[ $section ][ $field_key ]['placeholder'] = $label;
+				$fields[ $section ][ $field_key ]['label'] = $label;
 			}
 		}
 	}
 	if ( isset( $fields['billing']['billing_email'] ) ) {
-		$fields['billing']['billing_email']['label']       = 'Adresse e-mail';
-		$fields['billing']['billing_email']['placeholder'] = 'nom@exemple.be';
+		$fields['billing']['billing_email']['label'] = 'Adresse e-mail';
 	}
 	if ( isset( $fields['billing']['billing_phone'] ) ) {
-		$fields['billing']['billing_phone']['label']       = 'Téléphone';
-		$fields['billing']['billing_phone']['placeholder'] = 'Téléphone';
+		$fields['billing']['billing_phone']['label'] = 'Téléphone';
+	}
+	return refungi_child_apply_checkout_placeholders( $fields );
+}
+add_filter( 'woocommerce_checkout_fields', 'refungi_child_checkout_fields_fr', 10 );
+
+/**
+ * Mockup placeholders for FR, NL and EN. Labels are left as they are.
+ * Keys match WooCommerce address field keys, plus billing email and phone.
+ *
+ * @return array<string, string>
+ */
+function refungi_child_checkout_placeholder_map() {
+	$lang = function_exists( 'refungi_child_current_language' ) ? refungi_child_current_language() : 'fr';
+	$maps = array(
+		'fr' => array(
+			'first_name' => 'Prénom',
+			'last_name'  => 'Nom',
+			'email'      => 'E-mail',
+			'phone'      => 'Téléphone (pour la livraison)',
+			'address_1'  => 'Rue et numéro',
+			'postcode'   => 'Code postal',
+			'city'       => 'Commune',
+		),
+		'nl' => array(
+			'first_name' => 'Voornaam',
+			'last_name'  => 'Achternaam',
+			'email'      => 'E-mail',
+			'phone'      => 'Telefoon (voor de levering)',
+			'address_1'  => 'Straat en huisnummer',
+			'postcode'   => 'Postcode',
+			'city'       => 'Gemeente',
+		),
+		'en' => array(
+			'first_name' => 'First name',
+			'last_name'  => 'Last name',
+			'email'      => 'Email',
+			'phone'      => 'Phone (for delivery)',
+			'address_1'  => 'Street and number',
+			'postcode'   => 'Postcode',
+			'city'       => 'Town',
+		),
+	);
+	if ( isset( $maps[ $lang ] ) ) {
+		return $maps[ $lang ];
+	}
+	return $maps['fr'];
+}
+
+/**
+ * Write mockup placeholders onto address fields. Does not change labels,
+ * required flags, shipping methods or payment fields.
+ *
+ * @param array $fields Address or checkout fields.
+ * @return array
+ */
+function refungi_child_apply_address_placeholders( $fields ) {
+	if ( ! is_array( $fields ) ) {
+		return $fields;
+	}
+	$map = refungi_child_checkout_placeholder_map();
+	foreach ( $map as $key => $placeholder ) {
+		if ( 'email' === $key || 'phone' === $key ) {
+			continue;
+		}
+		if ( isset( $fields[ $key ] ) && is_array( $fields[ $key ] ) ) {
+			$fields[ $key ]['placeholder'] = $placeholder;
+		}
 	}
 	return $fields;
 }
-add_filter( 'woocommerce_checkout_fields', 'refungi_child_checkout_fields_fr' );
+add_filter( 'woocommerce_default_address_fields', 'refungi_child_apply_address_placeholders', 30 );
+
+/**
+ * Same placeholders on every country locale entry so WooCommerce's
+ * address-i18n script cannot put the English defaults back when the
+ * country is Belgium (or when the shopper changes country). Only the
+ * placeholder string is written.
+ *
+ * @param array $locale Country locale.
+ * @return array
+ */
+function refungi_child_country_locale_placeholders( $locale ) {
+	if ( ! is_array( $locale ) ) {
+		return $locale;
+	}
+	$map  = refungi_child_checkout_placeholder_map();
+	$keys = array( 'first_name', 'last_name', 'address_1', 'postcode', 'city' );
+	foreach ( $locale as $country => $config ) {
+		if ( ! is_array( $config ) ) {
+			continue;
+		}
+		foreach ( $keys as $key ) {
+			if ( ! isset( $map[ $key ] ) ) {
+				continue;
+			}
+			if ( ! isset( $locale[ $country ][ $key ] ) || ! is_array( $locale[ $country ][ $key ] ) ) {
+				$locale[ $country ][ $key ] = array();
+			}
+			$locale[ $country ][ $key ]['placeholder'] = $map[ $key ];
+		}
+	}
+	return $locale;
+}
+add_filter( 'woocommerce_get_country_locale', 'refungi_child_country_locale_placeholders', 30 );
+
+/**
+ * Checkout form placeholders, after other plugins. Company uses the
+ * label already on the field (Société on FR) so "Company name" does
+ * not remain. Email and phone are billing fields only.
+ *
+ * @param array $fields Checkout fields.
+ * @return array
+ */
+function refungi_child_apply_checkout_placeholders( $fields ) {
+	if ( ! is_array( $fields ) ) {
+		return $fields;
+	}
+	$map = refungi_child_checkout_placeholder_map();
+	foreach ( array( 'billing', 'shipping' ) as $section ) {
+		if ( empty( $fields[ $section ] ) || ! is_array( $fields[ $section ] ) ) {
+			continue;
+		}
+		foreach ( $map as $key => $placeholder ) {
+			if ( ( 'email' === $key || 'phone' === $key ) && 'billing' !== $section ) {
+				continue;
+			}
+			$field_key = $section . '_' . $key;
+			if ( isset( $fields[ $section ][ $field_key ] ) && is_array( $fields[ $section ][ $field_key ] ) ) {
+				$fields[ $section ][ $field_key ]['placeholder'] = $placeholder;
+			}
+		}
+		$company_key = $section . '_company';
+		if ( isset( $fields[ $section ][ $company_key ] ) && is_array( $fields[ $section ][ $company_key ] ) ) {
+			$label = isset( $fields[ $section ][ $company_key ]['label'] ) ? wp_strip_all_tags( (string) $fields[ $section ][ $company_key ]['label'] ) : '';
+			if ( '' !== $label ) {
+				$fields[ $section ][ $company_key ]['placeholder'] = $label;
+			}
+		}
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'refungi_child_apply_checkout_placeholders', 99 );
+
+/**
+ * Re-apply placeholders after WooCommerce replaces the checkout form
+ * or the country locale script resets them. Address and contact
+ * fields only: payment, terms and bpost inputs are not touched.
+ */
+function refungi_child_checkout_placeholder_script() {
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+		return;
+	}
+	if ( function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) ) {
+		return;
+	}
+	$map = refungi_child_checkout_placeholder_map();
+	$ids = array(
+		'billing_first_name'  => 'first_name',
+		'shipping_first_name' => 'first_name',
+		'billing_last_name'   => 'last_name',
+		'shipping_last_name'  => 'last_name',
+		'billing_email'       => 'email',
+		'billing_phone'       => 'phone',
+		'billing_address_1'   => 'address_1',
+		'shipping_address_1'  => 'address_1',
+		'billing_postcode'    => 'postcode',
+		'shipping_postcode'   => 'postcode',
+		'billing_city'        => 'city',
+		'shipping_city'       => 'city',
+	);
+	$payload = array();
+	foreach ( $ids as $id => $key ) {
+		if ( isset( $map[ $key ] ) ) {
+			$payload[ $id ] = $map[ $key ];
+		}
+	}
+	echo '<script>window.RefungiCheckoutPlaceholders=' . wp_json_encode( $payload ) . ';</script>' . "\n";
+	echo "<script>(function(){function apply(){var map=window.RefungiCheckoutPlaceholders||{};Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el){el.setAttribute('placeholder',map[id]);}});['billing_company','shipping_company'].forEach(function(id){var el=document.getElementById(id);var label=document.querySelector('label[for=\"'+id+'\"]');if(!el||!label){return;}var clone=label.cloneNode(true);var extra=clone.querySelector('.optional,.required');if(extra&&extra.parentNode){extra.parentNode.removeChild(extra);}var text=(clone.textContent||'').replace(/\\s+/g,' ').trim();if(text){el.setAttribute('placeholder',text);}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',apply);}else{apply();}if(window.jQuery){window.jQuery(document.body).on('updated_checkout country_to_state_changed',apply);}})();</script>\n";
+}
+add_action( 'wp_footer', 'refungi_child_checkout_placeholder_script', 30 );
 
 /**
  * The bpost plugin prints its checkout heading in English on the FR
