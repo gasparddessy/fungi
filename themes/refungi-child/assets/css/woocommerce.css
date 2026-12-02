@@ -1277,51 +1277,97 @@ body.refungi-page .drawer .drawer__foot .btn--outline:hover {
 	color: #fff;
 }
 
-/* Order recap: left-aligned cells, ink instead of the old template green.
-   The bpost button sits on the full width of the shipping row so
-   "Choisissez votre méthode de livraison" is not squeezed onto three lines.
-   Payment methods, the terms checkbox and bpost settings are untouched. */
+/* Order recap stays a real two-column table. Taking the shipping row
+   out of the table (display:block) and setting both of its cells to
+   width:100% made the price column wider than the card. The table's
+   overflow:hidden then cut the euros and the tax note off. Labels stay
+   on the left. Amounts sit at the right edge of their cell. The bpost
+   button stays on one line, in a row of its own, so it does not set
+   the column widths. */
+body.refungi-page.woocommerce-checkout #order_review table.shop_table {
+	width: 100%;
+	max-width: 100%;
+	overflow: visible;
+}
 body.refungi-page.woocommerce-checkout #order_review table.shop_table th,
 body.refungi-page.woocommerce-checkout #order_review table.shop_table td,
 body.refungi-page.woocommerce-cart .cart_totals table.shop_table th,
 body.refungi-page.woocommerce-cart .cart_totals table.shop_table td {
 	text-align: left !important;
 }
+@media (min-width: 769px) {
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table thead,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tbody,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot {
+		display: block;
+		width: 100%;
+	}
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) max-content;
+		width: 100%;
+		align-items: start;
+	}
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table th,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table td {
+		display: block;
+		width: auto !important;
+		max-width: 100%;
+		min-width: 0;
+		overflow: visible;
+		padding-left: 0;
+		padding-right: 0;
+	}
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table th.product-total {
+		text-align: left !important;
+	}
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table td.product-total,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot tr:not(.shipping):not(.woocommerce-shipping-totals) td {
+		text-align: right !important;
+		white-space: nowrap;
+	}
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot tr.woocommerce-shipping-totals th,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot tr.woocommerce-shipping-totals td,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot tr.shipping th,
+	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot tr.shipping td {
+		grid-column: 1 / -1;
+		width: auto !important;
+		max-width: 100%;
+		text-align: left !important;
+		white-space: normal;
+	}
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals .button,
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals button,
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals a.button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping .button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping a.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: auto;
+		max-width: 100%;
+		white-space: nowrap;
+		height: auto;
+		box-sizing: border-box;
+	}
+}
+/* Bridge paints the cart total #779b2b !important on
+   div.cart_totals table tr.order-total strong span.amount, which beats
+   .cart_totals .amount. Match that selector and use the ink colour. */
 body.refungi-page.woocommerce-checkout #order_review .amount,
 body.refungi-page.woocommerce-checkout #order_review .order-total td,
 body.refungi-page.woocommerce-checkout #order_review .order-total th,
 body.refungi-page.woocommerce-cart .cart_totals .amount,
 body.refungi-page.woocommerce-cart .cart_totals .order-total td,
-body.refungi-page.woocommerce-cart .cart_totals .order-total th {
+body.refungi-page.woocommerce-cart .cart_totals .order-total th,
+body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong,
+body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount,
+body.refungi-page.woocommerce-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount {
 	color: var(--marc) !important;
-}
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping {
-	display: block;
-	width: 100%;
-}
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals th,
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals td,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping th,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping td {
-	display: block;
-	width: 100% !important;
-	max-width: 100%;
-	text-align: left !important;
-	box-sizing: border-box;
-}
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals .button,
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals button,
-body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals a.button,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping .button,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping button,
-body.refungi-page.woocommerce-checkout #order_review tr.shipping a.button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: auto;
-	max-width: 100%;
-	white-space: nowrap;
-	height: auto;
-	box-sizing: border-box;
 }
