@@ -124,12 +124,28 @@ function refungi_child_enqueue_scripts() {
 	}
 
 	if ( $is_wc ) {
+		$mini_cart_ver  = refungi_child_file_ver( '/assets/js/mini-cart.js' );
+		$mini_cart_args = version_compare( get_bloginfo( 'version' ), '6.3', '>=' )
+			? array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+			: true;
 		wp_enqueue_script(
 			'refungi-mini-cart',
 			$theme_uri . '/assets/js/mini-cart.js',
 			array( 'jquery', 'refungi-i18n', 'wc-cart-fragments' ),
-			refungi_child_file_ver( '/assets/js/mini-cart.js' ),
-			true
+			$mini_cart_ver,
+			$mini_cart_args
+		);
+		// Keep an inline before-script between wc-cart-fragments and
+		// refungi-mini-cart so W3TC Auto-Minify splits them out of the
+		// cached 0.2.4 bundle URL (45cf2.js, max-age=31536000) and keeps
+		// defer execution order after wc-add-to-cart (bce91.js).
+		wp_add_inline_script(
+			'refungi-mini-cart',
+			'window.RefungiMiniCartVer=' . wp_json_encode( wp_get_theme()->get( 'Version' ) ) . ';',
+			'before'
 		);
 	}
 }
