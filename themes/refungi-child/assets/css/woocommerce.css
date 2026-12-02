@@ -1283,7 +1283,9 @@ body.refungi-page .drawer .drawer__foot .btn--outline:hover {
    overflow:hidden then cut the euros and the tax note off. The price
    column stays on the right of the row. Every text in that table is
    left-aligned inside its own cell. The bpost button stays on one
-   line at every width, in a row of its own, so it does not set the
+   line when the card is wide enough. On a narrow card it stays inside
+   the card and wraps to two lines instead of spilling out. It sits on
+   its own full-width row under Expédition, so it does not set the
    column widths. */
 body.refungi-page.woocommerce-checkout #order_review table.shop_table {
 	width: 100%;
@@ -1346,9 +1348,34 @@ body.refungi-page.woocommerce-checkout #order_review tr.shipping a.button {
 	justify-content: center;
 	width: auto;
 	max-width: 100%;
+	min-width: 0;
 	white-space: nowrap;
 	height: auto;
 	box-sizing: border-box;
+}
+@media (max-width: 768px) {
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping,
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals td,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping td {
+		min-width: 0;
+		max-width: 100%;
+	}
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals .button,
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals button,
+	body.refungi-page.woocommerce-checkout #order_review tr.woocommerce-shipping-totals a.button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping .button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping button,
+	body.refungi-page.woocommerce-checkout #order_review tr.shipping a.button {
+		display: flex;
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		white-space: normal;
+		line-height: 1.35;
+		text-align: center;
+		overflow-wrap: normal;
+	}
 }
 /* Bridge paints the cart total #779b2b !important on
    div.cart_totals table tr.order-total strong span.amount, which beats
