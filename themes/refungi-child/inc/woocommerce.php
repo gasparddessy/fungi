@@ -135,7 +135,7 @@ function refungi_child_mini_cart_drawer() {
 	}
 	get_template_part( 'template-parts/woocommerce/mini-cart-drawer' );
 }
-add_action( 'wp_footer', 'refungi_child_mini_cart_drawer', 20 );
+add_action( 'wp_footer', 'refungi_child_mini_cart_drawer', 5 );
 
 /**
  * AJAX add-to-cart on archives stays a WooCommerce option, not theme
