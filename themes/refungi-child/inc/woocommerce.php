@@ -226,9 +226,70 @@ function refungi_child_kit_cart_thumbnail( $thumbnail, $cart_item, $cart_item_ke
 	if ( ! function_exists( 'refungi_child_asset' ) ) {
 		return $thumbnail;
 	}
-	$alt = __( 'La box à pleurotes Refungi, vue de trois quarts', 'refungi-child' );
-	return '<img src="' . esc_url( refungi_child_asset( 'img/packshot.jpg' ) ) . '" alt="' . esc_attr( $alt ) . '" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" width="120" height="160" />';
+	// The product name sits beside the picture, so the image is decorative.
+	// A long alt was painting as a text column whenever the file was slow.
+	return '<img src="' . esc_url( refungi_child_asset( 'img/packshot.jpg' ) ) . '" alt="" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" width="120" height="160" />';
 }
+
+/**
+ * Cart remove control uses the mockup word, not a multiplication sign.
+ *
+ * @param string $link          Remove link HTML.
+ * @param string $cart_item_key Cart key.
+ * @return string
+ */
+function refungi_child_cart_item_remove_link( $link, $cart_item_key ) {
+	unset( $cart_item_key );
+	$label = esc_html__( 'Retirer', 'refungi-child' );
+	$link  = str_replace( 'class="remove"', 'class="remove line__remove"', $link );
+	$link  = str_replace( array( '&times;', '&#215;', '×' ), $label, $link );
+	return $link;
+}
+add_filter( 'woocommerce_cart_item_remove_link', 'refungi_child_cart_item_remove_link', 10, 2 );
+
+/**
+ * "Continuer mes achats" under the cart lines, as on the mockup.
+ */
+function refungi_child_cart_continue_link() {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return;
+	}
+	$url = '';
+	if ( function_exists( 'refungi_child_page_url' ) ) {
+		$url = refungi_child_page_url( 'box' );
+	}
+	if ( ! $url && function_exists( 'wc_get_page_permalink' ) ) {
+		$url = wc_get_page_permalink( 'shop' );
+	}
+	if ( ! $url ) {
+		return;
+	}
+	echo '<p class="cart-continue"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Continuer mes achats', 'refungi-child' ) . '</a></p>';
+}
+add_action( 'woocommerce_after_cart_table', 'refungi_child_cart_continue_link' );
+
+/**
+ * Cart summary wording only. The live bpost rate stays in the card.
+ * Checkout keeps WooCommerce's own "Place order" / "Commander".
+ *
+ * @param string $translation Translated string.
+ * @param string $text        Original English string.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function refungi_child_cart_summary_wording( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return $translation;
+	}
+	if ( 'Cart totals' === $text ) {
+		return __( 'Récapitulatif', 'refungi-child' );
+	}
+	if ( 'Proceed to checkout' === $text ) {
+		return __( 'Passer commande', 'refungi-child' );
+	}
+	return $translation;
+}
+add_filter( 'gettext', 'refungi_child_cart_summary_wording', 99, 3 );
 add_filter( 'woocommerce_cart_item_thumbnail', 'refungi_child_kit_cart_thumbnail', 10, 3 );
 
 /**
