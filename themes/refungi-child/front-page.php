@@ -82,7 +82,8 @@ $box_url = refungi_child_page_url( 'box' );
 			<?php endif; ?>
 			<div class="actions">
 				<?php if ( $box ) : ?>
-					<a class="btn btn--primary" href="<?php echo esc_url( $box->add_to_cart_url() ); ?>" data-product_id="<?php echo esc_attr( $box->get_id() ); ?>"><?php esc_html_e( 'Ajouter au panier', 'refungi-child' ); ?></a>
+					<?php $refungi_ajax_atc = $box->is_type( 'simple' ) && $box->is_purchasable() && $box->is_in_stock(); ?>
+					<a class="btn btn--primary<?php echo $refungi_ajax_atc ? ' button add_to_cart_button ajax_add_to_cart' : ''; ?>" href="<?php echo esc_url( $box->add_to_cart_url() ); ?>"<?php if ( $refungi_ajax_atc ) : ?> data-quantity="1" data-product_sku="<?php echo esc_attr( $box->get_sku() ); ?>" aria-label="<?php echo esc_attr( $box->get_name() ); ?>" rel="nofollow"<?php endif; ?> data-product_id="<?php echo esc_attr( $box->get_id() ); ?>"><?php esc_html_e( 'Ajouter au panier', 'refungi-child' ); ?></a>
 				<?php endif; ?>
 				<a class="btn btn--outline" href="<?php echo esc_url( $box_url ); ?>"><?php esc_html_e( 'Voir la box', 'refungi-child' ); ?></a>
 			</div>

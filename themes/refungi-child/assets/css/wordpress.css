@@ -260,3 +260,110 @@ body.refungi-page .acc-head { background: transparent !important; border: 0; }
 .icon-btn { background: none; }
 /* Mockup-styled submit buttons keep the pill look even as <button>. */
 button.btn { border: 1.25px solid var(--marc); }
+
+/* Header: fixed at every width, mockup behaviour (fixed desktop and
+   mobile, hidden on scroll down and shown on scroll up by the
+   .is-hidden toggle in main.js). The Bridge stylesheet switches the
+   header back to normal flow under 960px; force the fixed position
+   here, in the layer loaded after it. Only position and the inline
+   sides are set: the stacking set above (header 2000, mobile menu
+   1990, cart overlay 2050, drawer 2100, skip-link 2200) and the
+   admin-bar top offsets at the top of this file (32px, 46px under
+   782px) are left exactly as they are, and --header-h already drops
+   to 84px under 960px in style.css. */
+body.refungi-page .site-header {
+	position: fixed !important;
+	left: 0 !important;
+	right: 0 !important;
+	width: 100% !important;
+}
+
+/* Legal pages (Mentions légales, CGV): mockup .legal article,
+   max-width 760px, left aligned, on white. Page wording is content
+   and is never touched here; only the WPBakery / Bridge chrome that
+   the builder wraps around it is neutralised: full-width rows with
+   -15px margins that measured 1542px at a 1512px viewport and 405px
+   at 375px, the beige row background, floated builder columns,
+   centred builder headings and the separator rule under titles.
+   Scoped to the legal article, and to the whole page when the
+   refungi-legal-page body class is present (template-legal.php
+   normally provides the article itself). */
+body.refungi-page .legal,
+body.refungi-legal-page {
+	background: #fff;
+}
+body.refungi-page .legal {
+	max-width: 760px;
+	margin-inline: 0;
+	text-align: left;
+}
+body.refungi-page .legal *,
+body.refungi-legal-page .entry-content * {
+	box-sizing: border-box;
+}
+body.refungi-page .legal .vc_row,
+body.refungi-page .legal .vc_row[data-vc-full-width],
+body.refungi-legal-page .entry-content .vc_row,
+body.refungi-legal-page .entry-content .vc_row[data-vc-full-width] {
+	position: static !important;
+	left: 0 !important;
+	width: auto !important;
+	max-width: 100% !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+	background: #fff !important;
+	background-image: none !important;
+}
+body.refungi-page .legal .wpb_column,
+body.refungi-page .legal .vc_column_container,
+body.refungi-legal-page .entry-content .wpb_column,
+body.refungi-legal-page .entry-content .vc_column_container {
+	float: none !important;
+	width: auto !important;
+	max-width: 100% !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+body.refungi-page .legal .vc_column-inner,
+body.refungi-legal-page .entry-content .vc_column-inner {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+body.refungi-page .legal h1,
+body.refungi-legal-page .entry-content h1 {
+	font-size: var(--fs-l);
+	line-height: 1.06;
+	letter-spacing: -0.015em;
+	text-align: left !important;
+}
+body.refungi-page .legal h2,
+body.refungi-legal-page .entry-content h2 {
+	font-size: var(--fs-s);
+	line-height: 1.2;
+	letter-spacing: -0.005em;
+	text-align: left !important;
+}
+body.refungi-page .legal p,
+body.refungi-page .legal li,
+body.refungi-page .legal span,
+body.refungi-legal-page .entry-content p,
+body.refungi-legal-page .entry-content li,
+body.refungi-legal-page .entry-content span {
+	max-width: 100%;
+	text-align: left !important;
+	overflow-wrap: break-word;
+}
+body.refungi-page .legal .vc_sep_line,
+body.refungi-legal-page .entry-content .vc_sep_line {
+	border-color: transparent !important;
+}
+body.refungi-page .legal .vc_text_separator,
+body.refungi-page .legal .vc_separator,
+body.refungi-legal-page .entry-content .vc_text_separator,
+body.refungi-legal-page .entry-content .vc_separator {
+	border: 0 !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}

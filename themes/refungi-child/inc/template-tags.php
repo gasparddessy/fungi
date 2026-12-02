@@ -344,6 +344,33 @@ function refungi_child_is_visites_page() {
 }
 
 /**
+ * True when the current main query is a legal page (Mentions légales or
+ * CGV, any WPML language, matched by slug so no page ID is assumed).
+ */
+function refungi_child_is_legal_page() {
+	return is_page(
+		array(
+			'mentions-legales',
+			'wettelijke-vermeldingen',
+			'legal-notices',
+			'cgv',
+			'algemene-verkoopsvoorwaarden',
+			'gsc',
+			'conditions-generales-de-vente',
+			'terms-of-sale',
+		)
+	);
+}
+
+function refungi_child_body_class( $classes ) {
+	if ( refungi_child_is_legal_page() ) {
+		$classes[] = 'refungi-legal-page';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'refungi_child_body_class' );
+
+/**
  * Ensure Refungi mockup templates win over Bridge's saved full_width.php
  * page template metadata and Bridge/Qode single-product overrides on the
  * existing live slugs without requiring manual wp-admin template edits.
@@ -363,6 +390,13 @@ function refungi_child_template_include( $template ) {
 		$visites = get_stylesheet_directory() . '/page-visites.php';
 		if ( file_exists( $visites ) ) {
 			return $visites;
+		}
+	}
+
+	if ( refungi_child_is_legal_page() ) {
+		$legal = get_stylesheet_directory() . '/template-legal.php';
+		if ( file_exists( $legal ) ) {
+			return $legal;
 		}
 	}
 

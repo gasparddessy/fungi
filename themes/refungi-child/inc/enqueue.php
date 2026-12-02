@@ -116,6 +116,13 @@ function refungi_child_enqueue_scripts() {
 		true
 	);
 
+	if ( $is_wc && function_exists( 'is_front_page' ) && is_front_page() && wp_script_is( 'wc-add-to-cart', 'registered' ) ) {
+		// WooCommerce's own AJAX add-to-cart handler for the home kit
+		// CTA (.ajax_add_to_cart in front-page.php). This is a
+		// WooCommerce core handle, not the mockup cart.js.
+		wp_enqueue_script( 'wc-add-to-cart' );
+	}
+
 	if ( $is_wc ) {
 		wp_enqueue_script(
 			'refungi-mini-cart',

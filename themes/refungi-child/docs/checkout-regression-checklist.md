@@ -33,6 +33,13 @@ gateway or shipping settings inside the theme.
 
 - [ ] Add the kit from the product page: header count increments,
       drawer opens with the right product, quantity and subtotal.
+- [ ] Add the kit from the home split-card button (0.2.4): no page
+      reload, header count increments, drawer opens with the kit.
+      With JS off, the same button still adds via the classic URL.
+- [ ] Mini-cart product name shows in normal casing (not uppercase).
+- [ ] Cart page (FR/NL/EN): "Mon panier" / "Mijn mandje" / "My basket"
+      heading, mockup line rows and summary card; coupon and update
+      buttons still apply / refresh, shipping calculator still works.
 - [ ] Change quantity in the drawer and on the cart page: totals
       refresh through WooCommerce fragments, no stale price.
 - [ ] Remove the item: empty state shows, count hides.
@@ -100,6 +107,15 @@ gateway or shipping settings inside the theme.
 
 ## 6. Presentation and rollback
 
+- [ ] Checkout (FR/NL/EN): "Finaliser ma commande" heading, numbered
+      cards, bpost heading no longer in English on FR/NL, and at
+      375px no payment element extends past the right edge.
+- [ ] Legal pages and CGV (FR/NL/EN): white 760px left-aligned
+      article, no beige WPBakery band, no horizontal overflow at
+      375px, wording unchanged.
+- [ ] Header stays fixed at 960px and 375px, hides on scroll down
+      and returns on scroll up; mobile menu, cart drawer and
+      skip-link still stack above it.
 - [ ] Header, footer, home, Notre projet, Visites and product pages
       match the mockup on desktop and mobile; Sora loads locally
       (no fonts.googleapis.com request in network tab).
