@@ -301,6 +301,32 @@ add_filter( 'gettext', 'refungi_child_cart_summary_wording', 99, 3 );
 add_filter( 'woocommerce_cart_item_thumbnail', 'refungi_child_kit_cart_thumbnail', 10, 3 );
 
 /**
+ * Dutch cart and checkout only: the tax rate is named "TVA 6%" in
+ * WooCommerce, which FR and EN must keep. On NL the included-tax line
+ * should read "btw 6%". The rate itself is not renamed.
+ *
+ * @param array        $tax_totals Tax rows used by the cart and checkout totals.
+ * @param WC_Cart|null $cart       Cart.
+ * @return array
+ */
+function refungi_child_nl_tax_label( $tax_totals, $cart ) {
+	unset( $cart );
+	if ( ! function_exists( 'refungi_child_current_language' ) || 'nl' !== refungi_child_current_language() ) {
+		return $tax_totals;
+	}
+	if ( ! is_array( $tax_totals ) ) {
+		return $tax_totals;
+	}
+	foreach ( $tax_totals as $tax ) {
+		if ( is_object( $tax ) && isset( $tax->label ) && is_string( $tax->label ) ) {
+			$tax->label = str_replace( 'TVA', 'btw', $tax->label );
+		}
+	}
+	return $tax_totals;
+}
+add_filter( 'woocommerce_cart_tax_totals', 'refungi_child_nl_tax_label', 10, 2 );
+
+/**
  * Checkout wording in the mockup voice (child-theme strings only).
  * Payment gateway and shipping-plugin strings are left alone.
  *
