@@ -134,6 +134,25 @@ body.refungi-page .refungi-wc-wrap {
 	z-index: auto !important;
 }
 
+/* FAQ: Bridge's section.section { display: block } beats .faq, so the
+   sticky title and the questions share one column and overlap. This
+   selector restores the mockup: title and intro on the left, accordion
+   on the right. Below 960px they stack and the intro is not sticky. */
+body.refungi-page section.section.faq {
+	display: grid !important;
+	grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+	gap: 40px clamp(40px, 7.4vw, 112px);
+	align-items: start;
+}
+@media (max-width: 960px) {
+	body.refungi-page section.section.faq {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	body.refungi-page section.section.faq .faq__intro {
+		position: static;
+	}
+}
+
 /* Hero copy and the full-bleed title stay above their photos, and below
    the header and the mobile menu. */
 body.refungi-page .hero-home__inner,
