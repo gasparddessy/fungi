@@ -408,19 +408,47 @@ function refungi_child_cart_card_script() {
 			window.clearTimeout(timer);
 			timer = window.setTimeout(function () { update.click(); }, 700);
 		}
+		var LABELS = {
+			qty: <?php echo wp_json_encode( __( 'Quantité', 'refungi-child' ) ); ?>,
+			less: <?php echo wp_json_encode( __( 'Une de moins', 'refungi-child' ) ); ?>,
+			more: <?php echo wp_json_encode( __( 'Une de plus', 'refungi-child' ) ); ?>,
+			remove: <?php echo wp_json_encode( __( 'Retirer du panier', 'refungi-child' ) ); ?>
+		};
+		function rowQty(btn) {
+			var row = btn.closest('tr, .mini_cart_item, form');
+			var input = row ? row.querySelector('.qty') : null;
+			var n = input ? parseInt(input.value, 10) : NaN;
+			return isNaN(n) ? 1 : n;
+		}
+		/* WooCommerce puts no aria-label on these buttons, so the theme
+		   always writes its own, and rewrites it when the quantity
+		   crosses 1 (minus then means "remove from basket"). */
+		function labelQuantityButtons() {
+			document.querySelectorAll('.woocommerce-cart table.cart .qty').forEach(function (input) {
+				input.setAttribute('aria-label', LABELS.qty);
+			});
+			document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus').forEach(function (btn) {
+				btn.setAttribute('aria-label', rowQty(btn) <= 1 ? LABELS.remove : LABELS.less);
+			});
+			document.querySelectorAll('.woocommerce-cart table.cart .quantity .plus').forEach(function (btn) {
+				btn.setAttribute('aria-label', LABELS.more);
+			});
+		}
+		labelQuantityButtons();
 		document.querySelectorAll('.woocommerce-cart table.cart .qty').forEach(function (input) {
-			input.setAttribute('aria-label', <?php echo wp_json_encode( __( 'Quantité', 'refungi-child' ) ); ?>);
-			input.addEventListener('change', scheduleUpdate);
+			input.addEventListener('change', function () { labelQuantityButtons(); scheduleUpdate(); });
 		});
 		document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus, .woocommerce-cart table.cart .quantity .plus').forEach(function (btn) {
-			btn.addEventListener('click', function () { window.setTimeout(scheduleUpdate, 50); });
+			btn.addEventListener('click', function () {
+				window.setTimeout(function () { labelQuantityButtons(); scheduleUpdate(); }, 50);
+			});
 		});
-		document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus').forEach(function (btn) {
-			if (!btn.getAttribute('aria-label')) { btn.setAttribute('aria-label', <?php echo wp_json_encode( __( 'Un de moins', 'refungi-child' ) ); ?>); }
-		});
-		document.querySelectorAll('.woocommerce-cart table.cart .quantity .plus').forEach(function (btn) {
-			if (!btn.getAttribute('aria-label')) { btn.setAttribute('aria-label', <?php echo wp_json_encode( __( 'Un de plus', 'refungi-child' ) ); ?>); }
-		});
+		/* After an AJAX cart refresh the rows are new nodes: label them again. */
+		if (window.jQuery) {
+			window.jQuery(document.body).on('updated_cart_totals removed_from_cart wc_fragments_refreshed', function () {
+				window.setTimeout(labelQuantityButtons, 0);
+			});
+		}
 	}());
 	</script>
 	<?php

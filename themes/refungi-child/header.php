@@ -55,7 +55,7 @@ $refungi_is_visites = function_exists( 'refungi_child_is_visites_page' ) ? refun
 					<li><a href="<?php echo esc_url( refungi_child_page_url( 'visites' ) ); ?>"<?php echo $refungi_is_visites ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Visites', 'refungi-child' ); ?></a></li>
 				</ul>
 			<?php endif; ?>
-			<a class="cart-btn<?php echo class_exists( 'WooCommerce' ) ? '' : ' is-disabled'; ?>" href="<?php echo esc_url( refungi_child_page_url( 'cart' ) ); ?>" data-cart-open aria-label="<?php echo esc_attr( $refungi_cart_count > 0 ? str_replace( '{n}', (string) $refungi_cart_count, __( 'Mon panier, {n} articles', 'refungi-child' ) ) : __( 'Mon panier', 'refungi-child' ) ); ?>">
+			<a class="cart-btn<?php echo class_exists( 'WooCommerce' ) ? '' : ' is-disabled'; ?>" href="<?php echo esc_url( refungi_child_page_url( 'cart' ) ); ?>" data-cart-open aria-label="<?php echo esc_attr( 0 === $refungi_cart_count ? __( 'Mon panier', 'refungi-child' ) : str_replace( '{n}', (string) $refungi_cart_count, __( 1 === $refungi_cart_count ? 'Mon panier, {n} article' : 'Mon panier, {n} articles', 'refungi-child' ) ) ); ?>">
 				<img src="<?php echo esc_url( refungi_child_asset( 'icons/cart-outline.svg' ) ); ?>" width="24" height="24" alt="">
 				<span class="cart-btn__label"><?php esc_html_e( 'mon panier', 'refungi-child' ); ?></span>
 				<span class="cart-btn__count" data-cart-count<?php echo 0 === $refungi_cart_count ? ' hidden' : ''; ?>><?php echo esc_html( $refungi_cart_count ); ?></span>
