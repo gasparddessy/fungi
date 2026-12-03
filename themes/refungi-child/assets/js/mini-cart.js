@@ -30,7 +30,22 @@
 		document.documentElement.classList.toggle('is-locked', !!lockIt);
 		document.documentElement.classList.toggle('drawer-open', !!lockIt);
 	}
+	function syncCartButtonLabel() {
+		// The badge is refreshed by cart fragments; the aria-label on the
+		// header button is not, so rewrite it from the same count.
+		var t = (window.Refungi && window.Refungi.t) ? window.Refungi.t : function (s, vars) {
+			var out = s;
+			if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+			return out;
+		};
+		var $badge = $('[data-cart-count]').first();
+		var n = parseInt(($badge.text() || '').replace(/\D/g, ''), 10);
+		if (isNaN(n) || $badge.prop('hidden')) n = 0;
+		var label = !n ? t('Mon panier') : t(n > 1 ? 'Mon panier, {n} articles' : 'Mon panier, {n} article', { n: n });
+		$('a.cart-btn[data-cart-open]').attr('aria-label', label);
+	}
 	function syncState(bumpBadge) {
+		syncCartButtonLabel();
 		if (bumpBadge) {
 			var $count = $('[data-cart-count]');
 			$count.removeClass('bump');

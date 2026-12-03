@@ -245,6 +245,7 @@ function refungi_child_kit_cart_thumbnail( $thumbnail, $cart_item, $cart_item_ke
 function refungi_child_cart_item_remove_link( $link, $cart_item_key ) {
 	unset( $cart_item_key );
 	$label = esc_html__( 'Retirer', 'refungi-child' );
+	$link  = str_replace( 'Remove this item', $label, $link );
 	$link  = str_replace( 'class="remove"', 'class="remove line__remove"', $link );
 	$link  = str_replace( array( '&times;', '&#215;', '×' ), $label, $link );
 	return $link;
@@ -291,10 +292,232 @@ function refungi_child_cart_summary_wording( $translation, $text, $domain ) {
 	if ( 'Proceed to checkout' === $text ) {
 		return __( 'Passer commande', 'refungi-child' );
 	}
+	if ( 'Your cart is currently empty.' === $text ) {
+		return __( 'Ton panier est vide.', 'refungi-child' );
+	}
 	return $translation;
 }
 add_filter( 'gettext', 'refungi_child_cart_summary_wording', 99, 3 );
 add_filter( 'woocommerce_cart_item_thumbnail', 'refungi_child_kit_cart_thumbnail', 10, 3 );
+
+/**
+ * Checkout wording in the mockup voice (child-theme strings only).
+ * Payment gateway and shipping-plugin strings are left alone.
+ *
+ * @param string $translation Translated string.
+ * @param string $text        Original English string.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function refungi_child_checkout_wording( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+		return $translation;
+	}
+	if ( 'Your order' === $text ) {
+		return __( 'Ta commande', 'refungi-child' );
+	}
+	if ( function_exists( 'refungi_child_current_language' ) && 'fr' === refungi_child_current_language() ) {
+		$fr = array(
+			'Have a coupon?'               => 'As-tu un code promo ?',
+			'Click here to enter your code' => 'Clique ici pour saisir ton code',
+		);
+		if ( isset( $fr[ $text ] ) ) {
+			return $fr[ $text ];
+		}
+	}
+	return $translation;
+}
+add_filter( 'gettext', 'refungi_child_checkout_wording', 99, 3 );
+
+add_filter( 'woocommerce_order_button_text', function () {
+	return __( 'Payer', 'refungi-child' );
+} );
+
+add_filter( 'woocommerce_checkout_cart_item_quantity', function ( $html, $cart_item ) {
+	$qty = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 0;
+	return ' <strong class="product-quantity">' . esc_html( str_replace( '{n}', (string) $qty, __( 'Quantité : {n}', 'refungi-child' ) ) ) . '</strong>';
+}, 10, 2 );
+
+add_filter( 'woocommerce_widget_cart_item_quantity', function ( $html, $cart_item, $cart_item_key ) {
+	$qty   = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 0;
+	$label = esc_html( str_replace( '{n}', (string) $qty, __( 'Quantité : {n}', 'refungi-child' ) ) );
+	$price = '';
+	if ( ! empty( $cart_item['data'] ) && is_object( $cart_item['data'] ) && method_exists( $cart_item['data'], 'get_price' ) ) {
+		$price = wc_price( (float) $cart_item['data']->get_price() * $qty );
+	}
+	return '<span class="refungi-mini-qty">' . $label . '</span><span class="refungi-mini-price">' . $price . '</span>';
+}, 10, 3 );
+
+/**
+ * Unit price under the line subtotal, as in the mockup (qty > 1 only).
+ *
+ * @param string $subtotal     Subtotal HTML.
+ * @param array  $cart_item    Cart item.
+ * @param string $cart_item_key Cart item key.
+ * @return string
+ */
+function refungi_child_cart_item_subtotal_unit( $subtotal, $cart_item, $cart_item_key ) {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return $subtotal;
+	}
+	$qty = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 0;
+	if ( $qty < 2 || empty( $cart_item['data'] ) || ! is_object( $cart_item['data'] ) ) {
+		return $subtotal;
+	}
+	$unit = str_replace( '{price}', wp_strip_all_tags( wc_price( $cart_item['data']->get_price() ) ), __( '{price} / pièce', 'refungi-child' ) );
+	return $subtotal . '<span class="refungi-cart-item-unit">' . esc_html( $unit ) . '</span>';
+}
+add_filter( 'woocommerce_cart_item_subtotal', 'refungi_child_cart_item_subtotal_unit', 10, 3 );
+
+/**
+ * Empty cart in the mockup voice. The « Retour à la boutique » button
+ * underneath keeps the theme wording and target.
+ */
+function refungi_child_empty_cart_wording() {
+	echo '<p class="refungi-empty-cart__text">'
+		. esc_html__( 'Une box, un peu d’eau, et des pleurotes dans une douzaine de jours.', 'refungi-child' )
+		. '</p>';
+}
+add_action( 'woocommerce_cart_is_empty', 'refungi_child_empty_cart_wording', 5 );
+
+/**
+ * Cart page: put « Passer commande » inside the totals card, keep
+ * quantity changes saved without the big update button, and label the
+ * quantity controls. Printed early in the footer. Payment blocks
+ * (PayPal included) are never moved by the theme.
+ */
+function refungi_child_cart_card_script() {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return;
+	}
+	?>
+	<script>
+	(function () {
+		/* Only the theme's own checkout link moves into the totals card.
+		   PayPal's blocks stay exactly where the plugin puts them. */
+		var totals = document.querySelector('.woocommerce-cart .cart_totals');
+		var actions = document.querySelector('.woocommerce-cart form.woocommerce-cart-form td.actions');
+		if (totals && actions) {
+			var checkoutButton = actions.querySelector('a.checkout-button');
+			if (checkoutButton) { totals.appendChild(checkoutButton); }
+		}
+		var timer = null;
+		function scheduleUpdate() {
+			var update = document.querySelector('.woocommerce-cart input[name="update_cart"], .woocommerce-cart button[name="update_cart"]');
+			if (!update) { return; }
+			window.clearTimeout(timer);
+			timer = window.setTimeout(function () { update.click(); }, 700);
+		}
+		var LABELS = {
+			qty: <?php echo wp_json_encode( __( 'Quantité', 'refungi-child' ) ); ?>,
+			less: <?php echo wp_json_encode( __( 'Une de moins', 'refungi-child' ) ); ?>,
+			more: <?php echo wp_json_encode( __( 'Une de plus', 'refungi-child' ) ); ?>,
+			remove: <?php echo wp_json_encode( __( 'Retirer du panier', 'refungi-child' ) ); ?>
+		};
+		function rowQty(btn) {
+			var row = btn.closest('tr, .mini_cart_item, form');
+			var input = row ? row.querySelector('.qty') : null;
+			var n = input ? parseInt(input.value, 10) : NaN;
+			return isNaN(n) ? 1 : n;
+		}
+		/* WooCommerce puts no aria-label on these buttons, so the theme
+		   always writes its own, and rewrites it when the quantity
+		   crosses 1 (minus then means "remove from basket"). */
+		function labelQuantityButtons() {
+			document.querySelectorAll('.woocommerce-cart table.cart .qty').forEach(function (input) {
+				input.setAttribute('aria-label', LABELS.qty);
+			});
+			document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus').forEach(function (btn) {
+				btn.setAttribute('aria-label', rowQty(btn) <= 1 ? LABELS.remove : LABELS.less);
+			});
+			document.querySelectorAll('.woocommerce-cart table.cart .quantity .plus').forEach(function (btn) {
+				btn.setAttribute('aria-label', LABELS.more);
+			});
+		}
+		labelQuantityButtons();
+		document.querySelectorAll('.woocommerce-cart table.cart .qty').forEach(function (input) {
+			input.addEventListener('change', function () { labelQuantityButtons(); scheduleUpdate(); });
+		});
+		document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus, .woocommerce-cart table.cart .quantity .plus').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				window.setTimeout(function () { labelQuantityButtons(); scheduleUpdate(); }, 50);
+			});
+		});
+		/* After an AJAX cart refresh the rows are new nodes: label them again. */
+		if (window.jQuery) {
+			window.jQuery(document.body).on('updated_cart_totals removed_from_cart wc_fragments_refreshed', function () {
+				window.setTimeout(labelQuantityButtons, 0);
+			});
+		}
+	}());
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'refungi_child_cart_card_script', 1 );
+
+/**
+ * Checkout: visible field errors in the theme. Runs through WooCommerce's
+ * own place-order event, so no payment flow changes: invalid input stops
+ * the order before any gateway is called.
+ */
+function refungi_child_checkout_errors_script() {
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || ! function_exists( 'WC' ) || ! WC() || ! WC()->cart || WC()->cart->is_empty() ) {
+		return;
+	}
+	$messages = array(
+		'required' => __( 'Ce champ est requis.', 'refungi-child' ),
+		'email'    => __( 'Cette adresse e-mail semble incorrecte.', 'refungi-child' ),
+		'postcode' => __( 'Un code postal belge compte 4 chiffres.', 'refungi-child' ),
+	);
+	?>
+	<script>
+	(function () {
+		if (!window.jQuery) { return; }
+		var $ = window.jQuery;
+		var messages = <?php echo wp_json_encode( $messages ); ?>;
+		function showError($field, message) {
+			$field.addClass('refungi-invalid');
+			$field.find('.refungi-field-error').remove();
+			$field.append($('<span class="refungi-field-error" role="alert"></span>').text(message));
+			$field.find('input, select, textarea').first().attr('aria-invalid', 'true');
+		}
+		function clearError($field) {
+			$field.removeClass('refungi-invalid');
+			$field.find('.refungi-field-error').remove();
+			$field.find('input, select, textarea').first().removeAttr('aria-invalid');
+		}
+		$(document.body).on('checkout_place_order', function () {
+			var valid = true;
+			$('#customer_details .form-row.validate-required').each(function () {
+				var $field = $(this);
+				var $input = $field.find('input, select, textarea').filter(':visible').first();
+				if (!$input.length) { return; }
+				var value = $.trim($input.val() || '');
+				if ('' === value) { showError($field, messages.required); valid = false; return; }
+				clearError($field);
+			});
+			var $email = $('#billing_email');
+			if ($email.length && $email.val() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($email.val())) {
+				showError($email.closest('.form-row'), messages.email);
+				valid = false;
+			}
+			[['#billing_postcode', '#billing_country'], ['#shipping_postcode', '#shipping_country']].forEach(function (pair) {
+				var $cp = $(pair[0]);
+				if ($cp.length && $cp.val() && 'BE' === $(pair[1]).val() && !/^[0-9]{4}$/.test($.trim($cp.val()))) {
+					showError($cp.closest('.form-row'), messages.postcode);
+					valid = false;
+				}
+			});
+			return valid;
+		});
+		$('#customer_details').on('input change', '.form-row input, .form-row select, .form-row textarea', function () {
+			clearError($(this).closest('.form-row'));
+		});
+	}());
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'refungi_child_checkout_errors_script', 20 );
 
 /**
  * Kit product quantity input bounds (display attrs only).
@@ -453,6 +676,10 @@ function refungi_child_checkout_fields_fr( $fields ) {
 	}
 	if ( isset( $fields['billing']['billing_phone'] ) ) {
 		$fields['billing']['billing_phone']['label'] = 'Téléphone';
+	}
+	if ( isset( $fields['order']['order_comments'] ) ) {
+		$fields['order']['order_comments']['label']       = 'Notes de commande';
+		$fields['order']['order_comments']['placeholder'] = 'Commentaires concernant ta commande, par ex. des instructions spéciales pour la livraison.';
 	}
 	return refungi_child_apply_checkout_placeholders( $fields );
 }
