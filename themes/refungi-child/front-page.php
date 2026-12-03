@@ -67,7 +67,7 @@ $box_url = refungi_child_page_url( 'box' );
 <section class="section container" aria-labelledby="box-title">
 	<article class="split-card" data-reveal>
 		<a class="media split-card__media" href="<?php echo esc_url( $box_url ); ?>" data-reveal="media" aria-label="<?php esc_attr_e( 'Voir la box à pleurotes', 'refungi-child' ); ?>">
-			<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi', 'refungi-child' ); ?>" width="1200" height="1600" loading="lazy">
+			<img src="<?php echo esc_url( refungi_child_box_photo( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi', 'refungi-child' ); ?>" width="1200" height="1600" loading="lazy">
 		</a>
 		<div class="split-card__body">
 			<h2 class="t-l" id="box-title"><?php esc_html_e( 'La box à pleurotes', 'refungi-child' ); ?></h2>
