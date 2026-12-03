@@ -201,7 +201,11 @@ function refungi_child_cart_item_display_name( $name, $cart_item, $cart_item_key
 	unset( $cart_item_key );
 	$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
 	if ( $product && function_exists( 'refungi_child_is_kit_product' ) && refungi_child_is_kit_product( $product ) ) {
-		return esc_html( __( 'La box à pleurotes', 'refungi-child' ) );
+		$name_html = esc_html( __( 'La box à pleurotes', 'refungi-child' ) );
+		if ( function_exists( 'is_cart' ) && is_cart() ) {
+			$name_html .= '<span class="refungi-cart-item-sub">' . esc_html__( 'Marc de café collecté à Bruxelles', 'refungi-child' ) . '</span>';
+		}
+		return $name_html;
 	}
 	return $name;
 }
