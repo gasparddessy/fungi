@@ -180,8 +180,12 @@
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	min-height: 46.5px;
-	height: auto;
+	/* Bridge sets .qbutton { box-sizing: initial !important }, so the
+	   15px padding and the border were added outside the 46.5px and
+	   the button measured 78.5px. Lock the box to the quantity pill. */
+	box-sizing: border-box !important;
+	min-height: 46.5px !important;
+	height: 46.5px !important;
 	margin: 0;
 	padding: 15px 26px;
 	border: 1.25px solid var(--marc);
