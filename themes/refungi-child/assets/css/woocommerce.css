@@ -458,6 +458,13 @@ body.refungi-page .woocommerce-checkout h3 {
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > form.woocommerce-cart-form {
 		grid-column: 1;
 		min-width: 0;
+		margin-top: 0;
+	}
+	/* An empty notices wrapper is still a grid item: it adds a whole
+	   row plus the grid gap between the title and the lines. Hide only
+	   the empty wrapper; a real notice (added to cart…) still shows. */
+	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:empty {
+		display: none;
 	}
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .cart-collaterals {
 		grid-column: 2;
@@ -601,6 +608,10 @@ body.refungi-page.woocommerce-cart a.checkout-button {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
 		gap: clamp(40px, 5.3vw, 80px);
+		/* The heading sits in row 1 and the recap card in row 2: the
+		   full grid gap put ~96px between them. Rows sit 20px apart;
+		   the horizontal gap keeps the clamp() value. */
+		row-gap: 20px;
 		align-items: start;
 	}
 	.woocommerce-checkout #customer_details { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
