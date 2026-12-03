@@ -37,6 +37,26 @@ function refungi_child_asset( $relative ) {
 }
 
 /**
+ * Studio box photo. Dutch pages use the NL print; French and English
+ * keep the French files. Lifestyle shots are not in this map.
+ *
+ * @param string $file Path under assets/, French filename.
+ * @return string
+ */
+function refungi_child_box_photo( $file ) {
+	$dutch = array(
+		'img/packshot.jpg'  => 'img/packshot-nl.jpg',
+		'img/galerie-2.jpg' => 'img/galerie-2-nl.jpg',
+		'img/galerie-3.jpg' => 'img/galerie-3-nl.jpg',
+		'img/galerie-4.jpg' => 'img/galerie-4-nl.jpg',
+	);
+	if ( 'nl' === refungi_child_current_language() && isset( $dutch[ $file ] ) ) {
+		$file = $dutch[ $file ];
+	}
+	return refungi_child_asset( $file );
+}
+
+/**
  * True on WooCommerce cart, checkout (incl. order-received / order-pay
  * endpoints) and my-account pages, in every WPML language, because the
  * check uses WooCommerce page assignment rather than URL slugs.

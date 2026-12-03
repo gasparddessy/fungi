@@ -232,7 +232,7 @@ function refungi_child_kit_cart_thumbnail( $thumbnail, $cart_item, $cart_item_ke
 	}
 	// The product name sits beside the picture, so the image is decorative.
 	// A long alt was painting as a text column whenever the file was slow.
-	return '<img src="' . esc_url( refungi_child_asset( 'img/packshot.jpg' ) ) . '" alt="" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" width="120" height="160" />';
+	return '<img src="' . esc_url( refungi_child_box_photo( 'img/packshot.jpg' ) ) . '" alt="" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" width="120" height="160" />';
 }
 
 /**

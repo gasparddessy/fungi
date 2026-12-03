@@ -38,7 +38,7 @@ while ( have_posts() ) :
 		<div class="gallery" data-gallery>
 			<?php if ( $is_kit ) : ?>
 				<div class="media gallery__main" data-reveal="media">
-					<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi, vue de trois quarts', 'refungi-child' ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
+					<img src="<?php echo esc_url( refungi_child_box_photo( 'img/packshot.jpg' ) ); ?>" alt="<?php esc_attr_e( 'La box à pleurotes Refungi, vue de trois quarts', 'refungi-child' ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
 				</div>
 				<div class="gallery__thumbs">
 					<?php
@@ -62,7 +62,7 @@ while ( have_posts() ) :
 					foreach ( $kit_thumbs as $thumb ) :
 						?>
 						<button class="media gallery__thumb" type="button" data-gallery-thumb data-reveal="media" aria-label="<?php echo esc_attr( $thumb['label'] ); ?>">
-							<img src="<?php echo esc_url( refungi_child_asset( $thumb['file'] ) ); ?>" alt="<?php echo esc_attr( $thumb['alt'] ); ?>" width="1200" height="1600" loading="lazy">
+							<img src="<?php echo esc_url( refungi_child_box_photo( $thumb['file'] ) ); ?>" alt="<?php echo esc_attr( $thumb['alt'] ); ?>" width="1200" height="1600" loading="lazy">
 						</button>
 					<?php endforeach; ?>
 				</div>
@@ -71,7 +71,7 @@ while ( have_posts() ) :
 					<?php if ( $main_id ) : ?>
 						<?php echo wp_get_attachment_image( $main_id, 'large', false, array( 'data-gallery-main' => '', 'fetchpriority' => 'high', 'alt' => get_post_meta( $main_id, '_wp_attachment_image_alt', true ) ) ); ?>
 					<?php else : ?>
-						<img src="<?php echo esc_url( refungi_child_asset( 'img/packshot.jpg' ) ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
+						<img src="<?php echo esc_url( refungi_child_box_photo( 'img/packshot.jpg' ) ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" width="1200" height="1600" fetchpriority="high" data-gallery-main>
 					<?php endif; ?>
 				</div>
 				<?php if ( ! empty( $gallery_ids ) ) : ?>
