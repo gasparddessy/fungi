@@ -381,10 +381,10 @@ function refungi_child_empty_cart_wording() {
 add_action( 'woocommerce_cart_is_empty', 'refungi_child_empty_cart_wording', 5 );
 
 /**
- * Cart page: put « Passer commande » and the PayPal block inside the
- * totals card, keep quantity changes saved without the big update
- * button, and label the quantity controls. Printed early in the footer
- * so PayPal's own boot script still sees the block in place.
+ * Cart page: put « Passer commande » inside the totals card, keep
+ * quantity changes saved without the big update button, and label the
+ * quantity controls. Printed early in the footer. Payment blocks
+ * (PayPal included) are never moved by the theme.
  */
 function refungi_child_cart_card_script() {
 	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
@@ -393,13 +393,13 @@ function refungi_child_cart_card_script() {
 	?>
 	<script>
 	(function () {
+		/* Only the theme's own checkout link moves into the totals card.
+		   PayPal's blocks stay exactly where the plugin puts them. */
 		var totals = document.querySelector('.woocommerce-cart .cart_totals');
 		var actions = document.querySelector('.woocommerce-cart form.woocommerce-cart-form td.actions');
 		if (totals && actions) {
-			['#payment-method-message', 'a.checkout-button', '.ppc-button-wrapper'].forEach(function (sel) {
-				var node = actions.querySelector(sel);
-				if (node) { totals.appendChild(node); }
-			});
+			var checkoutButton = actions.querySelector('a.checkout-button');
+			if (checkoutButton) { totals.appendChild(checkoutButton); }
 		}
 		var timer = null;
 		function scheduleUpdate() {
@@ -648,6 +648,10 @@ function refungi_child_checkout_fields_fr( $fields ) {
 	}
 	if ( isset( $fields['billing']['billing_phone'] ) ) {
 		$fields['billing']['billing_phone']['label'] = 'Téléphone';
+	}
+	if ( isset( $fields['order']['order_comments'] ) ) {
+		$fields['order']['order_comments']['label']       = 'Notes de commande';
+		$fields['order']['order_comments']['placeholder'] = 'Commentaires concernant ta commande, par ex. des instructions spéciales pour la livraison.';
 	}
 	return refungi_child_apply_checkout_placeholders( $fields );
 }

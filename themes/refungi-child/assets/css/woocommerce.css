@@ -1826,19 +1826,13 @@ body.refungi-page.woocommerce-cart form.woocommerce-shipping-calculator {
 	}
 }
 
-/* « Passer commande » et PayPal vivent maintenant dans la carte. */
+/* « Passer commande » vit dans la carte. Les blocs de paiement
+   (PayPal) restent où l'extension les place, hors de la carte. */
 body.refungi-page.woocommerce-cart .cart_totals a.checkout-button {
 	width: 100%;
 	max-width: 100%;
 	margin-top: 24px;
 	padding: 15px 24px;
-	box-sizing: border-box;
-}
-body.refungi-page.woocommerce-cart .cart_totals .ppc-button-wrapper,
-body.refungi-page.woocommerce-cart .cart_totals #payment-method-message {
-	width: 100%;
-	max-width: 100%;
-	margin-top: 12px;
 	box-sizing: border-box;
 }
 
@@ -2032,5 +2026,63 @@ body.refungi-page .drawer .mini_cart_item .remove {
 		border-width: 14px 22px 8px !important;
 		border-style: solid !important;
 		border-color: var(--gris) !important;
+	}
+}
+
+/* Mobile, deuxième passage : le récap redevient une vraie carte.
+   C'est la carte qui porte le fond gris, les coins et les marges
+   (28 px / 22 px, maquette). Les morceaux dedans n'ont plus de fond,
+   et le bouton « Passer commande » (46 px) n'a plus de bordure grise.
+   Le bloc PayPal reste à sa place d'origine, hors de la carte. */
+@media (max-width: 640px) {
+	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals {
+		display: block !important;
+		order: 30;
+		width: 100%;
+		max-width: 100%;
+		margin-top: 28px;
+		padding: 28px 22px;
+		background: var(--gris) !important;
+		background-color: var(--gris) !important;
+		border-radius: 32px;
+		box-shadow: none;
+		box-sizing: border-box;
+		float: none !important;
+		clear: both;
+	}
+	body.refungi-page.woocommerce-cart .cart_totals h2 {
+		order: 0;
+		width: auto;
+		margin: 0 0 20px;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
+		border-radius: 0;
+	}
+	body.refungi-page.woocommerce-cart .cart_totals table.shop_table {
+		order: 0;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
+		border-radius: 0;
+	}
+	body.refungi-page.woocommerce-cart .cart_totals a.checkout-button {
+		width: 100%;
+		max-width: 100%;
+		min-height: 46px;
+		margin: 20px 0 0;
+		padding: 11px 22px;
+		border: 0 !important;
+		box-sizing: border-box;
+	}
+	body.refungi-page.woocommerce-cart .ppc-button-wrapper {
+		order: 33;
+		width: 100%;
+		margin: 12px 0 0;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
+		border-radius: 0;
+		box-sizing: border-box;
 	}
 }
