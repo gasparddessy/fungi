@@ -1407,10 +1407,10 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 /* Mobile cart, mockup panier.html at 640px and below. Bridge's cart
    template puts the coupon, the update button, "Passer commande" and
    the PayPal button in the form actions cell, before the recap. The
-   boxes of the form, the tables and the totals are flattened here so
-   those same controls can be ordered as one column: lines, continue,
-   recap with its checkout button, PayPal, then the coupon and update
-   controls. Nothing is removed and no control leaves its form. */
+   boxes of the form are flattened here so those controls can be
+   ordered as one column: lines, continue, the recap card, PayPal,
+   then the coupon. The theme script moves only "Passer commande"
+   into the recap card; PayPal stays where the plugin puts it. */
 @media (max-width: 640px) {
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap {
 		display: flex;
@@ -1421,9 +1421,25 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 	body.refungi-page.woocommerce-cart table.shop_table.cart tbody,
 	body.refungi-page.woocommerce-cart table.shop_table.cart tr:not(.cart_item),
 	body.refungi-page.woocommerce-cart table.shop_table.cart td.actions,
-	body.refungi-page.woocommerce-cart .cart-collaterals,
-	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals {
+	body.refungi-page.woocommerce-cart .cart-collaterals {
 		display: contents !important;
+	}
+	/* The recap is one real card: it carries the grey background,
+	   the 32px corners and the 28px / 22px padding (mockup). */
+	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals {
+		display: block !important;
+		order: 30;
+		width: 100%;
+		max-width: 100%;
+		margin-top: 28px;
+		padding: 28px 22px;
+		background: var(--gris) !important;
+		background-color: var(--gris) !important;
+		border-radius: 32px;
+		box-shadow: none;
+		box-sizing: border-box;
+		float: none !important;
+		clear: both;
 	}
 	body.refungi-page.woocommerce-cart form.woocommerce-cart-form > .wc_coupon_message_wrap {
 		order: 5;
@@ -1549,24 +1565,22 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 		content: "← ";
 	}
 
-	/* Recap card, in pieces so the checkout button from the form
-	   actions can sit inside it, with PayPal below that button. */
+	/* Inside the card, no piece carries its own background. */
 	body.refungi-page.woocommerce-cart .cart_totals h2 {
-		order: 30;
-		width: 100%;
-		margin: 28px 0 0;
-		padding: 28px 22px 6px;
-		background: var(--gris);
-		border-radius: 32px 32px 0 0;
+		width: auto;
+		margin: 0 0 20px;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
+		border-radius: 0;
 		box-sizing: border-box;
 	}
 	body.refungi-page.woocommerce-cart .cart_totals table.shop_table {
-		order: 31;
 		width: 100%;
 		margin: 0;
-		padding: 6px 22px 10px;
-		background: var(--gris) !important;
-		background-color: var(--gris) !important;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
 		border: 0 !important;
 		border-radius: 0;
 		box-shadow: none;
@@ -1639,23 +1653,24 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 		order: 29;
 		width: 100%;
 	}
-	body.refungi-page.woocommerce-cart a.checkout-button {
-		order: 32;
+	body.refungi-page.woocommerce-cart .cart_totals a.checkout-button {
 		width: 100%;
 		max-width: 100%;
-		margin: 0;
+		min-height: 46px;
+		margin: 20px 0 0;
+		padding: 11px 22px;
+		border: 0 !important;
 		box-sizing: border-box;
-		border-width: 14px 22px 8px !important;
-		border-style: solid !important;
-		border-color: var(--gris) !important;
 	}
+	/* PayPal keeps the plugin's own placement, below the card. */
 	body.refungi-page.woocommerce-cart .ppc-button-wrapper {
 		order: 33;
 		width: 100%;
-		margin: 0;
-		padding: 2px 22px 24px;
-		background: var(--gris);
-		border-radius: 0 0 32px 32px;
+		margin: 12px 0 0;
+		padding: 0;
+		background: transparent !important;
+		background-color: transparent !important;
+		border-radius: 0;
 		box-sizing: border-box;
 	}
 
@@ -2018,71 +2033,4 @@ body.refungi-page .drawer .mini_cart_item .remove {
 	body.refungi-page .refungi-wc-wrap .steps__sep { width: 12px; flex: none; }
 	body.refungi-page.woocommerce-cart .refungi-wc-wrap,
 	body.refungi-page.woocommerce-checkout .refungi-wc-wrap { padding-bottom: 120px; }
-	body.refungi-page.woocommerce-cart .cart_totals a.checkout-button {
-		width: 100%;
-		max-width: 100%;
-		margin-top: 0;
-		box-sizing: border-box;
-		border-width: 14px 22px 8px !important;
-		border-style: solid !important;
-		border-color: var(--gris) !important;
-	}
-}
-
-/* Mobile, deuxième passage : le récap redevient une vraie carte.
-   C'est la carte qui porte le fond gris, les coins et les marges
-   (28 px / 22 px, maquette). Les morceaux dedans n'ont plus de fond,
-   et le bouton « Passer commande » (46 px) n'a plus de bordure grise.
-   Le bloc PayPal reste à sa place d'origine, hors de la carte. */
-@media (max-width: 640px) {
-	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals {
-		display: block !important;
-		order: 30;
-		width: 100%;
-		max-width: 100%;
-		margin-top: 28px;
-		padding: 28px 22px;
-		background: var(--gris) !important;
-		background-color: var(--gris) !important;
-		border-radius: 32px;
-		box-shadow: none;
-		box-sizing: border-box;
-		float: none !important;
-		clear: both;
-	}
-	body.refungi-page.woocommerce-cart .cart_totals h2 {
-		order: 0;
-		width: auto;
-		margin: 0 0 20px;
-		padding: 0;
-		background: transparent !important;
-		background-color: transparent !important;
-		border-radius: 0;
-	}
-	body.refungi-page.woocommerce-cart .cart_totals table.shop_table {
-		order: 0;
-		padding: 0;
-		background: transparent !important;
-		background-color: transparent !important;
-		border-radius: 0;
-	}
-	body.refungi-page.woocommerce-cart .cart_totals a.checkout-button {
-		width: 100%;
-		max-width: 100%;
-		min-height: 46px;
-		margin: 20px 0 0;
-		padding: 11px 22px;
-		border: 0 !important;
-		box-sizing: border-box;
-	}
-	body.refungi-page.woocommerce-cart .ppc-button-wrapper {
-		order: 33;
-		width: 100%;
-		margin: 12px 0 0;
-		padding: 0;
-		background: transparent !important;
-		background-color: transparent !important;
-		border-radius: 0;
-		box-sizing: border-box;
-	}
 }
