@@ -56,13 +56,38 @@ function refungi_child_drawer_cart_markup() {
 	ob_start();
 	echo '<div class="refungi-drawer-cart" data-refungi-drawer-body>';
 	echo '<div class="drawer__body">';
-	if ( function_exists( 'woocommerce_mini_cart' ) ) {
+	if ( function_exists( 'WC' ) && WC()->cart && WC()->cart->is_empty() ) {
+		refungi_child_drawer_empty_state();
+	} elseif ( function_exists( 'woocommerce_mini_cart' ) ) {
 		woocommerce_mini_cart();
 	}
 	echo '</div>';
 	refungi_child_drawer_foot();
 	echo '</div>';
 	return ob_get_clean();
+}
+
+/**
+ * Empty drawer state, as in the mockup: basket wording, the box
+ * sentence and a button to the kit page. WooCommerce's own mini-cart
+ * empty line ("No products in the cart." and its translations) is not
+ * used. The foot stays in the markup and is hidden by .is-empty.
+ */
+function refungi_child_drawer_empty_state() {
+	$box_url = function_exists( 'refungi_child_page_url' ) ? refungi_child_page_url( 'box' ) : '';
+	$icon    = function_exists( 'refungi_child_asset' ) ? refungi_child_asset( 'icons/symbole.svg' ) : '';
+	?>
+	<div class="empty" data-drawer-empty>
+		<?php if ( $icon ) : ?>
+			<img src="<?php echo esc_url( $icon ); ?>" width="56" height="56" alt="">
+		<?php endif; ?>
+		<p class="t-m"><?php esc_html_e( 'Ton panier est vide.', 'refungi-child' ); ?></p>
+		<p class="t-text"><?php esc_html_e( 'Une box, un peu d’eau, et des pleurotes dans une douzaine de jours.', 'refungi-child' ); ?></p>
+		<?php if ( $box_url ) : ?>
+			<a class="btn btn--primary" href="<?php echo esc_url( $box_url ); ?>"><?php esc_html_e( 'Découvrir notre box', 'refungi-child' ); ?></a>
+		<?php endif; ?>
+	</div>
+	<?php
 }
 
 /**
