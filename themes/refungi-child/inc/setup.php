@@ -41,7 +41,11 @@ function refungi_child_setup() {
 add_action( 'after_setup_theme', 'refungi_child_setup' );
 
 /**
- * Document title overrides for home and kit product (WP title-tag).
+ * Document title overrides for home, kit product, cart and checkout
+ * (WP title-tag). Cart and checkout titles come from the mockup
+ * translation table, per language, so the WPML page titles in the
+ * database do not need editing. The order-received endpoint keeps
+ * WooCommerce's own title.
  *
  * @param string $title Incoming document title.
  * @return string
@@ -52,6 +56,13 @@ function refungi_child_pre_get_document_title( $title ) {
 	}
 	if ( function_exists( 'is_product' ) && is_product() && function_exists( 'refungi_child_is_kit_product' ) && refungi_child_is_kit_product() ) {
 		return __( 'La box à pleurotes — Refungi', 'refungi-child' );
+	}
+	if ( function_exists( 'is_cart' ) && is_cart() ) {
+		return __( 'Mon panier — Refungi', 'refungi-child' );
+	}
+	$is_order_endpoint = function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) );
+	if ( function_exists( 'is_checkout' ) && is_checkout() && ! $is_order_endpoint ) {
+		return __( 'Finaliser ma commande — Refungi', 'refungi-child' );
 	}
 	return $title;
 }
