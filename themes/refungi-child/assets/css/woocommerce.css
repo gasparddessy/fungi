@@ -451,30 +451,45 @@ body.refungi-page .woocommerce-checkout h3 {
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(280px, 440px);
-		gap: clamp(40px, 5.3vw, 80px)  clamp(40px, 5.3vw, 80px);
+		gap: 0 clamp(40px, 5.3vw, 80px);
 		align-items: start;
 	}
-	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > nav,
-	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .flow-head,
+	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > nav {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .flow-head {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper {
 		grid-column: 1 / -1;
+		grid-row: 3;
 	}
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > form.woocommerce-cart-form {
 		grid-column: 1;
+		grid-row: 4;
 		min-width: 0;
-		margin-top: 0;
-	}
-	/* An empty notices wrapper is still a grid item: it adds a whole
-	   row plus the grid gap between the title and the lines. Hide only
-	   the empty wrapper; a real notice (added to cart…) still shows. */
-	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:empty {
-		display: none;
+		margin-top: 56px;
 	}
 	body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .cart-collaterals {
 		grid-column: 2;
+		grid-row: 4;
 		min-width: 0;
+		margin-top: 56px;
 	}
-	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals { position: sticky; top: 120px; }
+	body.refungi-page.woocommerce-cart .cart-collaterals .cart_totals { position: sticky; top: 120px; margin-top: 0; }
+}
+/* An empty notices wrapper adds height or grid-row gaps between the
+   title and the lines. Hide only the empty wrapper at every width; a
+   real notice (added to cart, coupon applied…) still shows. */
+body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:empty,
+body.refungi-page.woocommerce-checkout .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:empty {
+	display: none;
+}
+body.refungi-page.woocommerce-cart .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:not(:empty),
+body.refungi-page.woocommerce-checkout .woocommerce > .refungi-wc-wrap > .woocommerce-notices-wrapper:not(:empty) {
+	margin-top: 24px;
 }
 body.refungi-page.woocommerce-cart .woocommerce div.cart-collaterals,
 body.refungi-page.woocommerce-cart .woocommerce div.cart-collaterals div.cart_totals {
@@ -667,11 +682,23 @@ body.refungi-page.woocommerce-checkout #order_review_heading::before {
 	text-transform: none;
 }
 
-/* Checkout coupon chrome: kept, restyled to the mockup buttons. */
-.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info { text-transform: none; }
-.woocommerce-checkout .woocommerce-form-coupon-toggle .showcoupon {
-	font-weight: 600;
-	text-decoration: underline;
+/* Checkout coupon chrome: kept, restyled to the mockup typography & buttons. */
+body.refungi-page.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-weight: 400 !important;
+	font-size: 15px !important;
+	line-height: 1.6 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	margin-top: 0;
+	padding: 16px 20px;
+}
+body.refungi-page.woocommerce-checkout .woocommerce-form-coupon-toggle .showcoupon {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-weight: 400 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	text-decoration: underline !important;
 	text-underline-offset: 3px;
 }
 .woocommerce-checkout form.checkout_coupon {
@@ -921,7 +948,8 @@ body.refungi-page.woocommerce-cart table.shop_table.cart tbody {
 	width: 100%;
 	max-width: 100%;
 	min-width: 0;
-	border: 0;
+	border: 0 !important;
+	border-radius: 0 !important;
 	overflow: visible;
 }
 body.refungi-page.woocommerce-cart table.shop_table.cart thead {
@@ -948,9 +976,13 @@ body.refungi-page.woocommerce-cart table.shop_table.cart tr.cart_item {
 	min-width: 0;
 	padding: 28px 0;
 	margin: 0;
-	border-top: 1px solid var(--filet);
-	border-bottom: 0;
+	border: 0 !important;
+	border-bottom: 1px solid var(--filet) !important;
+	border-radius: 0 !important;
 	box-sizing: border-box;
+}
+body.refungi-page.woocommerce-cart table.shop_table.cart tr.cart_item:first-child {
+	border-top: 1px solid var(--filet) !important;
 }
 body.refungi-page.woocommerce-cart table.shop_table.cart tr.cart_item > td {
 	display: block;
@@ -961,7 +993,7 @@ body.refungi-page.woocommerce-cart table.shop_table.cart tr.cart_item > td {
 	border: 0;
 	float: none;
 	text-align: left;
-	overflow: hidden;
+	overflow: visible;
 }
 body.refungi-page.woocommerce-cart table.shop_table.cart tr.cart_item > td::before {
 	content: none !important;
@@ -996,7 +1028,8 @@ body.refungi-page.woocommerce-cart table.shop_table.cart td.product-subtotal {
 	align-self: start;
 	text-align: right;
 	white-space: nowrap;
-	overflow: visible;
+	overflow: visible !important;
+	min-width: max-content;
 }
 /* One price on the line. The unit price duplicated the line total. */
 body.refungi-page.woocommerce-cart table.shop_table.cart td.product-price {
@@ -1104,7 +1137,7 @@ body.refungi-page.woocommerce-cart table.cart a.remove {
 	letter-spacing: normal !important;
 	text-transform: none !important;
 	color: var(--t56) !important;
-	text-decoration: underline;
+	text-decoration: underline !important;
 	text-underline-offset: 3px;
 }
 body.refungi-page.woocommerce-cart table.cart a.remove:hover {
@@ -1115,6 +1148,7 @@ body.refungi-page.woocommerce-cart table.shop_table.cart tr:not(.cart_item) {
 	display: block;
 	width: 100%;
 	max-width: 100%;
+	border: 0 !important;
 }
 body.refungi-page.woocommerce-cart table.shop_table.cart td.actions {
 	display: flow-root;
@@ -1307,6 +1341,18 @@ body.refungi-page.woocommerce-checkout #order_review table.shop_table {
 	max-width: 100%;
 	overflow: visible;
 }
+body.refungi-page.woocommerce-checkout #order_review table.shop_table thead {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0 0 0 0) !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
 body.refungi-page.woocommerce-checkout #order_review table.shop_table th,
 body.refungi-page.woocommerce-checkout #order_review table.shop_table td,
 body.refungi-page.woocommerce-cart .cart_totals table.shop_table th,
@@ -1316,10 +1362,9 @@ body.refungi-page.woocommerce-cart .cart_totals table.shop_table td {
 @media (min-width: 769px) {
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) max-content;
+		grid-template-columns: 228px minmax(0, 1fr);
 		align-items: start;
 	}
-	body.refungi-page.woocommerce-checkout #order_review table.shop_table thead,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tbody,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tr {
@@ -1394,7 +1439,8 @@ body.refungi-page.woocommerce-checkout #order_review tr.shipping a.button {
 }
 /* Bridge paints the cart total #779b2b !important on
    div.cart_totals table tr.order-total strong span.amount, which beats
-   .cart_totals .amount. Match that selector and use the ink colour. */
+   .cart_totals .amount. Match that selector and use the ink colour, then
+   apply the mockup total scale only on the cart Total row itself. */
 body.refungi-page.woocommerce-checkout #order_review .amount,
 body.refungi-page.woocommerce-checkout #order_review .order-total td,
 body.refungi-page.woocommerce-checkout #order_review .order-total th,
@@ -1405,6 +1451,14 @@ body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr
 body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount,
 body.refungi-page.woocommerce-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount {
 	color: var(--marc) !important;
+}
+body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong,
+body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount,
+body.refungi-page.woocommerce-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount {
+	font-size: var(--fs-m) !important;
+	font-weight: 700 !important;
+	line-height: 1.12;
+	letter-spacing: -0.01em;
 }
 
 /* The kit subtitle belongs to the cart page line only. */
@@ -1567,6 +1621,9 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 		white-space: nowrap;
 		color: var(--marc) !important;
 	}
+	body.refungi-page.woocommerce-cart .flow-head {
+		margin-bottom: 56px;
+	}
 	body.refungi-page.woocommerce-cart table.shop_table.cart td.product-subtotal .amount {
 		color: var(--marc) !important;
 	}
@@ -1653,6 +1710,14 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
 		font-weight: 700;
 		line-height: 1.12;
 		letter-spacing: -0.01em;
+	}
+	body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong,
+	body.refungi-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount,
+	body.refungi-page.woocommerce-page.woocommerce-cart div.cart-collaterals div.cart_totals table tr.order-total strong span.amount {
+		color: var(--marc) !important;
+		font-size: 24px !important;
+		font-weight: 700 !important;
+		line-height: 1.12;
 	}
 	body.refungi-page.woocommerce-cart .cart_totals table.shop_table tr.order-total td .includes_tax {
 		display: block;
@@ -1746,10 +1811,18 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-sub {
    est donc unique à toutes les largeurs, comme sur la maquette.
    ---------------------------------------------------------------------- */
 
-/* Étapes et titre du panier : resserrés (maquette ≈ 55 px). */
-body.refungi-page.woocommerce-cart .refungi-wc-steps { margin-bottom: 16px; }
-body.refungi-page.woocommerce-cart .flow-head { margin-top: 24px; }
-body.refungi-page.woocommerce-cart form.woocommerce-cart-form { margin-top: 32px; }
+/* Étapes et titre du panier/commande : espacements alignés sur la maquette. */
+body.refungi-page.woocommerce-cart .refungi-wc-steps,
+body.refungi-page.woocommerce-checkout .refungi-wc-steps { margin-bottom: 0; }
+body.refungi-page.woocommerce-cart .flow-head,
+body.refungi-page.woocommerce-checkout .flow-head { margin-top: 40px; }
+body.refungi-page.woocommerce-checkout .flow-head { margin-bottom: 56px; }
+body.refungi-page.woocommerce-cart form.woocommerce-cart-form { margin-top: 56px; }
+@media (min-width: 641px) and (max-width: 960px) {
+	body.refungi-page.woocommerce-cart .cart-collaterals { margin-top: 40px; }
+}
+body.refungi-page.woocommerce-cart .cart_totals,
+body.refungi-page.woocommerce-cart .cart_totals h2 { margin-top: 0; }
 
 /* La ligne ne vit plus dans un cadre gris. */
 body.refungi-page.woocommerce-cart table.shop_table.cart,
@@ -1778,7 +1851,7 @@ body.refungi-page.woocommerce-cart .refungi-cart-item-unit {
 	font-weight: 400;
 	line-height: 1.5;
 	color: var(--t72);
-	white-space: normal;
+	white-space: nowrap;
 }
 
 /* Quantité : le pilule garde son filet, les − / + n'ont plus de cercle. */
@@ -1879,14 +1952,32 @@ body.refungi-page.woocommerce-cart .cart-empty.woocommerce-info {
 }
 .refungi-empty-cart__text { font-size: 15px; line-height: 1.6; color: var(--t72); max-width: 52ch; margin: 12px 0 28px; }
 
-/* Commande : titre proche de la carte, 24 px autour du bouton bpost
-   et entre le bord gauche du tableau et le texte. */
+/* Commande : titre proche de la carte, 24 px à gauche entre le bord
+   de la carte et le texte (Dimitri, 3 déc.), sans marge droite qui
+   comprime la colonne libellé. */
 body.refungi-page.woocommerce-checkout #order_review_heading { margin: 0 0 16px !important; }
 body.refungi-page.woocommerce-checkout #order_review { margin-top: 0 !important; }
 body.refungi-page.woocommerce-checkout #order_review table.shop_table th,
 body.refungi-page.woocommerce-checkout #order_review table.shop_table td {
 	padding-left: 24px !important;
-	padding-right: 24px !important;
+	padding-right: 0 !important;
+}
+body.refungi-page.woocommerce-checkout #order_review table.shop_table td.product-name .product-quantity {
+	display: block;
+	margin-top: 4px;
+	font-weight: 400;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--t72);
+}
+body.refungi-page.woocommerce-checkout #order_review .order-total td .includes_tax {
+	display: block;
+	margin-top: 4px;
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.4;
+	white-space: normal;
+	color: var(--t72);
 }
 body.refungi-page.woocommerce-checkout #order_review table.shop_table tr.woocommerce-shipping-totals td,
 body.refungi-page.woocommerce-checkout #order_review table.shop_table tr.shipping td {
@@ -1900,13 +1991,12 @@ body.refungi-page.woocommerce-checkout #order_review tr.shipping .button { margi
 @media (max-width: 768px) {
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) max-content;
+		grid-template-columns: 168px minmax(0, 1fr);
 		align-items: start;
 		width: 100%;
 		max-width: 100%;
 		overflow: visible;
 	}
-	body.refungi-page.woocommerce-checkout #order_review table.shop_table thead,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tbody,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tr { display: contents; }
@@ -1929,14 +2019,6 @@ body.refungi-page.woocommerce-checkout #order_review tr.shipping .button { margi
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table tfoot td { white-space: normal; }
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table td .amount,
 	body.refungi-page.woocommerce-checkout #order_review table.shop_table td.product-total { white-space: nowrap; }
-	body.refungi-page.woocommerce-checkout #order_review .order-total td .includes_tax {
-		display: block;
-		margin-top: 4px;
-		font-size: 11px;
-		font-weight: 400;
-		line-height: 1.4;
-		color: var(--t72);
-	}
 }
 
 /* Champs commande : une seule largeur de soulignement, erreurs visibles. */
@@ -1948,14 +2030,36 @@ body.refungi-page.woocommerce-checkout #customer_details .form-row .select2-cont
 	max-width: 100%;
 	box-sizing: border-box;
 }
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.woocommerce-invalid input.input-text,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.woocommerce-invalid input.input-text,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.woocommerce-invalid select,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.woocommerce-invalid select,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.woocommerce-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.woocommerce-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-additional-fields .form-row.woocommerce-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.woocommerce-invalid .select2-container .select2-selection--single,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.woocommerce-invalid .select2-container .select2-selection--single,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.refungi-invalid input.input-text,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.refungi-invalid input.input-text,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.refungi-invalid select,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.refungi-invalid select,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.refungi-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.refungi-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-additional-fields .form-row.refungi-invalid textarea,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-billing-fields .form-row.refungi-invalid .select2-container .select2-selection--single,
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-shipping-fields .form-row.refungi-invalid .select2-container .select2-selection--single,
 body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid input.input-text,
 body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid select,
 body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid textarea,
+body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid .select2-container .select2-selection--single,
 body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid input.input-text,
 body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid select,
-body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid textarea {
+body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid textarea,
+body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid .select2-container .select2-selection--single {
 	border-bottom: 2px solid var(--erreur) !important;
 }
+body.refungi-page.woocommerce-checkout #customer_details .form-row.woocommerce-invalid label,
+body.refungi-page.woocommerce-checkout #customer_details .form-row.refungi-invalid label,
 body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid label,
 body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid label { color: var(--erreur) !important; }
 .refungi-field-error {
@@ -1965,8 +2069,9 @@ body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid label { co
 	line-height: 1.45;
 	color: var(--erreur);
 }
+body.refungi-page.woocommerce-checkout #customer_details .woocommerce-additional-fields .form-row textarea,
 body.refungi-page.woocommerce-checkout .woocommerce-additional-fields textarea {
-	min-height: 110px;
+	min-height: 130px !important;
 	white-space: normal;
 }
 
@@ -2034,9 +2139,7 @@ body.refungi-page .drawer .mini_cart_item .remove {
 	text-underline-offset: 3px;
 }
 
-/* Mobile : les étapes tiennent sur une ligne, et la page peut
-   défiler assez pour que le bouton cookies (à droite) ne couvre ni
-   le total du panier, ni le prix bpost, ni son message rouge. */
+/* Mobile : les étapes tiennent sur une ligne. */
 @media (max-width: 640px) {
 	body.refungi-page .refungi-wc-wrap .steps {
 		flex-wrap: nowrap;
@@ -2046,6 +2149,4 @@ body.refungi-page .drawer .mini_cart_item .remove {
 	body.refungi-page .refungi-wc-wrap .steps li { gap: 5px; flex: none; }
 	body.refungi-page .refungi-wc-wrap .steps__num { width: 20px; height: 20px; font-size: 11px; }
 	body.refungi-page .refungi-wc-wrap .steps__sep { width: 12px; flex: none; }
-	body.refungi-page.woocommerce-cart .refungi-wc-wrap,
-	body.refungi-page.woocommerce-checkout .refungi-wc-wrap { padding-bottom: 120px; }
 }
