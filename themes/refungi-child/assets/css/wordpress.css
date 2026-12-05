@@ -134,15 +134,17 @@ body.refungi-page .refungi-wc-wrap {
 	z-index: auto !important;
 }
 
-/* FAQ: Bridge's section.section { display: block } beats .faq, so the
-   sticky title and the questions share one column and overlap. This
-   selector restores the mockup: title and intro on the left, accordion
-   on the right. Below 960px they stack and the intro is not sticky. */
+/* FAQ: Bridge's section.section { display: block; overflow: hidden }
+   beats .faq (columns stack/overlap, and overflow: hidden traps
+   .faq__intro's sticky offset inside the section). This restores
+   the mockup: sticky title aligned with the first question on the left,
+   accordion on the right. Below 960px they stack and the intro is static. */
 body.refungi-page section.section.faq {
 	display: grid !important;
 	grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
 	gap: 40px clamp(40px, 7.4vw, 112px);
 	align-items: start;
+	overflow: visible !important;
 }
 @media (max-width: 960px) {
 	body.refungi-page section.section.faq {
@@ -191,6 +193,9 @@ body.refungi-page .container .media,
 body.refungi-page .container .gallery,
 body.refungi-page .life {
 	max-width: 100%;
+}
+body.refungi-page .container .team__photo {
+	max-width: 1100px;
 }
 
 /* Header, mobile menu and cart drawer stay above page content.

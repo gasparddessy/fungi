@@ -476,6 +476,7 @@ function refungi_child_cart_card_script() {
 		   crosses 1 (minus then means "remove from basket"). */
 		function labelQuantityButtons() {
 			document.querySelectorAll('.woocommerce-cart table.cart .qty').forEach(function (input) {
+				input.removeAttribute('aria-labelledby');
 				input.setAttribute('aria-label', LABELS.qty);
 			});
 			document.querySelectorAll('.woocommerce-cart table.cart .quantity .minus').forEach(function (btn) {
@@ -515,6 +516,9 @@ function refungi_child_checkout_errors_script() {
 	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || ! function_exists( 'WC' ) || ! WC() || ! WC()->cart || WC()->cart->is_empty() ) {
 		return;
 	}
+	if ( function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) ) {
+		return;
+	}
 	$messages = array(
 		'required' => __( 'Ce champ est requis.', 'refungi-child' ),
 		'email'    => __( 'Cette adresse e-mail semble incorrecte.', 'refungi-child' ),
@@ -526,49 +530,196 @@ function refungi_child_checkout_errors_script() {
 		if (!window.jQuery) { return; }
 		var $ = window.jQuery;
 		var messages = <?php echo wp_json_encode( $messages ); ?>;
+		function getControl($field) {
+			return $field.find('input, select, textarea').first();
+		}
 		function showError($field, message) {
-			$field.addClass('refungi-invalid');
+			$field.addClass('refungi-invalid woocommerce-invalid');
 			$field.find('.refungi-field-error').remove();
 			$field.append($('<span class="refungi-field-error" role="alert"></span>').text(message));
-			$field.find('input, select, textarea').first().attr('aria-invalid', 'true');
+			getControl($field).attr('aria-invalid', 'true');
 		}
 		function clearError($field) {
 			$field.removeClass('refungi-invalid');
 			$field.find('.refungi-field-error').remove();
-			$field.find('input, select, textarea').first().removeAttr('aria-invalid');
+			if (!$field.hasClass('woocommerce-invalid')) {
+				getControl($field).removeAttr('aria-invalid');
+			}
 		}
+		function isRowActive($field) {
+			if (!$field.length) { return false; }
+			if (!$field.is(':visible')) {
+				return !!($field.find('select').length && $field.find('.select2-container:visible').length);
+			}
+			return true;
+		}
+		function validateRow($field) {
+			if (!isRowActive($field)) {
+				clearError($field);
+				return true;
+			}
+			var $control = getControl($field);
+			if (!$control.length) { return true; }
+			var isCheckbox = 'checkbox' === $control.attr('type');
+			var value = isCheckbox ? ($control.is(':checked') ? '1' : '') : $.trim($control.val() || '');
+			var isRequired = $field.hasClass('validate-required') || $field.hasClass('woocommerce-invalid-required-field');
+
+			if (isRequired && '' === value) {
+				showError($field, messages.required);
+				return false;
+			}
+
+			var isEmail = $field.is('#billing_email_field, #shipping_email_field') || $field.hasClass('validate-email') || $field.hasClass('woocommerce-invalid-email') || 'email' === $control.attr('type');
+			if (isEmail && (('' !== value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) || $field.hasClass('woocommerce-invalid-email'))) {
+				showError($field, messages.email);
+				return false;
+			}
+
+			var id = $control.attr('id') || '';
+			var countrySelector = ('billing_postcode' === id) ? '#billing_country' : (('shipping_postcode' === id) ? '#shipping_country' : '');
+			if (countrySelector && '' !== value && 'BE' === $(countrySelector).val() && !/^[0-9]{4}$/.test(value)) {
+				showError($field, messages.postcode);
+				return false;
+			}
+
+			if ($field.hasClass('woocommerce-invalid')) {
+				if ('' === value && isRequired) {
+					showError($field, messages.required);
+					return false;
+				}
+			}
+
+			clearError($field);
+			return true;
+		}
+
 		$(document.body).on('checkout_place_order', function () {
 			var valid = true;
-			$('#customer_details .form-row.validate-required').each(function () {
-				var $field = $(this);
-				var $input = $field.find('input, select, textarea').filter(':visible').first();
-				if (!$input.length) { return; }
-				var value = $.trim($input.val() || '');
-				if ('' === value) { showError($field, messages.required); valid = false; return; }
-				clearError($field);
-			});
-			var $email = $('#billing_email');
-			if ($email.length && $email.val() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($email.val())) {
-				showError($email.closest('.form-row'), messages.email);
-				valid = false;
-			}
-			[['#billing_postcode', '#billing_country'], ['#shipping_postcode', '#shipping_country']].forEach(function (pair) {
-				var $cp = $(pair[0]);
-				if ($cp.length && $cp.val() && 'BE' === $(pair[1]).val() && !/^[0-9]{4}$/.test($.trim($cp.val()))) {
-					showError($cp.closest('.form-row'), messages.postcode);
+			$('#customer_details .form-row').each(function () {
+				if (!validateRow($(this))) {
 					valid = false;
 				}
 			});
 			return valid;
 		});
-		$('#customer_details').on('input change', '.form-row input, .form-row select, .form-row textarea', function () {
-			clearError($(this).closest('.form-row'));
+
+		$('#customer_details').on('focusout blur change', '.form-row input, .form-row select, .form-row textarea', function () {
+			var $field = $(this).closest('.form-row');
+			window.setTimeout(function () {
+				validateRow($field);
+			}, 0);
+		});
+
+		var customerDetailsEl = document.getElementById('customer_details');
+		if (customerDetailsEl) {
+			customerDetailsEl.addEventListener('blur', function (event) {
+				var target = event.target;
+				if (!target || !target.matches || !target.matches('.form-row input, .form-row select, .form-row textarea')) {
+					return;
+				}
+				var $field = $(target).closest('.form-row');
+				window.setTimeout(function () {
+					validateRow($field);
+				}, 0);
+			}, true);
+		}
+
+		$('#customer_details').on('change', '#billing_country, #shipping_country', function () {
+			var cpSelector = ('billing_country' === this.id) ? '#billing_postcode_field' : '#shipping_postcode_field';
+			var $cpField = $(cpSelector);
+			if ($cpField.length && ($.trim(getControl($cpField).val() || '') !== '' || $cpField.hasClass('refungi-invalid') || $cpField.hasClass('woocommerce-invalid'))) {
+				window.setTimeout(function () {
+					validateRow($cpField);
+				}, 0);
+			}
+		});
+
+		$('#customer_details').on('input', '.form-row input, .form-row textarea', function () {
+			var $field = $(this).closest('.form-row');
+			if ($field.hasClass('refungi-invalid') || $field.hasClass('woocommerce-invalid')) {
+				window.setTimeout(function () {
+					validateRow($field);
+				}, 0);
+			} else {
+				clearError($field);
+			}
+		});
+
+		$(document.body).on('checkout_error', function () {
+			window.setTimeout(function () {
+				$('#customer_details .form-row.woocommerce-invalid').each(function () {
+					validateRow($(this));
+				});
+			}, 0);
 		});
 	}());
 	</script>
 	<?php
 }
 add_action( 'wp_footer', 'refungi_child_checkout_errors_script', 20 );
+
+/**
+ * Product page: accessible labels for quantity controls (FR/NL/EN).
+ * Removes Bridge's broken aria-labelledby reference on the quantity input
+ * and assigns the mockup screen-reader labels on minus, input and plus.
+ */
+function refungi_child_product_quantity_labels_script() {
+	if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+		return;
+	}
+	$product_id = function_exists( 'get_queried_object_id' ) ? (int) get_queried_object_id() : 0;
+	$is_kit     = function_exists( 'refungi_child_is_kit_product' ) && refungi_child_is_kit_product( $product_id > 0 ? $product_id : null );
+	$labels     = array(
+		'group' => __( 'Quantité', 'refungi-child' ),
+		'less'  => $is_kit ? __( 'Une box de moins', 'refungi-child' ) : __( 'Une de moins', 'refungi-child' ),
+		'qty'   => $is_kit ? __( 'Nombre de box', 'refungi-child' ) : __( 'Quantité', 'refungi-child' ),
+		'more'  => $is_kit ? __( 'Une box de plus', 'refungi-child' ) : __( 'Une de plus', 'refungi-child' ),
+	);
+	?>
+	<script>
+	(function () {
+		var LABELS = <?php echo wp_json_encode( $labels ); ?>;
+		function labelProductQuantity() {
+			document.querySelectorAll('form.cart .quantity').forEach(function (group) {
+				if (!group.getAttribute('role')) {
+					group.setAttribute('role', 'group');
+				}
+				if (!group.getAttribute('aria-label')) {
+					group.setAttribute('aria-label', LABELS.group);
+				}
+				var input = group.querySelector('.qty, input[name="quantity"]');
+				if (input) {
+					input.removeAttribute('aria-labelledby');
+					if ('Qty' === input.getAttribute('title')) {
+						input.removeAttribute('title');
+					}
+					input.setAttribute('aria-label', LABELS.qty);
+				}
+				var minus = group.querySelector('.minus, [data-qty-minus]');
+				if (minus) {
+					minus.setAttribute('aria-label', LABELS.less);
+				}
+				var plus = group.querySelector('.plus, [data-qty-plus]');
+				if (plus) {
+					plus.setAttribute('aria-label', LABELS.more);
+				}
+			});
+		}
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', labelProductQuantity);
+		} else {
+			labelProductQuantity();
+		}
+		if (window.jQuery) {
+			window.jQuery(document.body).on('wc_fragments_refreshed updated_wc_div', function () {
+				window.setTimeout(labelProductQuantity, 0);
+			});
+		}
+	}());
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'refungi_child_product_quantity_labels_script', 20 );
 
 /**
  * Kit product quantity input bounds (display attrs only).
@@ -943,3 +1094,83 @@ function refungi_child_bpost_checkout_heading( $translation, $text, $domain ) {
 	return $translation;
 }
 add_filter( 'gettext', 'refungi_child_bpost_checkout_heading', 20, 3 );
+
+/**
+ * Cart and checkout totals: rename WooCommerce's shipping package row label
+ * ("Expédition" / "Verzending" / "Shipment") to "Livraison" / "Levering" /
+ * "Delivery" without touching bpost Shipping Manager texts or shipping rates.
+ *
+ * @param string $name    Current package heading.
+ * @param int    $i       Package index.
+ * @param array  $package Shipping package data.
+ * @return string
+ */
+function refungi_child_shipping_package_name( $name, $i = 0, $package = array() ) {
+	unset( $package );
+	$in_flow = ( function_exists( 'is_cart' ) && is_cart() ) || ( function_exists( 'is_checkout' ) && is_checkout() );
+	if ( ! $in_flow ) {
+		return $name;
+	}
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) {
+		return $name;
+	}
+	$label = __( 'Livraison', 'refungi-child' );
+	if ( (int) $i > 0 ) {
+		return sprintf( '%s %d', $label, (int) $i + 1 );
+	}
+	return $label;
+}
+add_filter( 'woocommerce_shipping_package_name', 'refungi_child_shipping_package_name', 99, 3 );
+
+/**
+ * Fallback for WooCommerce shipping package label when rendered via gettext_with_context
+ * on cart or checkout recap. Leaves bpost plugin strings untouched.
+ *
+ * @param string $translation Translated string.
+ * @param string $text        Original English string.
+ * @param string $context     Gettext context.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function refungi_child_shipping_package_gettext( $translation, $text, $context, $domain ) {
+	if ( 'woocommerce' !== $domain || 'shipping packages' !== $context || 'Shipping' !== $text ) {
+		return $translation;
+	}
+	$in_flow = ( function_exists( 'is_cart' ) && is_cart() ) || ( function_exists( 'is_checkout' ) && is_checkout() );
+	if ( ! $in_flow || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) ) {
+		return $translation;
+	}
+	return __( 'Livraison', 'refungi-child' );
+}
+add_filter( 'gettext_with_context', 'refungi_child_shipping_package_gettext', 99, 4 );
+
+/**
+ * Same shipping package override for WooCommerce's _nx() call in
+ * wc_cart_totals_shipping_html(). Leaves bpost strings untouched.
+ *
+ * @param string $translation Translated string.
+ * @param string $single      Singular English string.
+ * @param string $plural      Plural English string.
+ * @param int    $number      Package count.
+ * @param string $context     Gettext context.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function refungi_child_shipping_package_ngettext( $translation, $single, $plural, $number, $context, $domain ) {
+	unset( $plural, $number );
+	if ( 'woocommerce' !== $domain || 'shipping packages' !== $context ) {
+		return $translation;
+	}
+	$in_flow = ( function_exists( 'is_cart' ) && is_cart() ) || ( function_exists( 'is_checkout' ) && is_checkout() );
+	if ( ! $in_flow || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) ) {
+		return $translation;
+	}
+	if ( 'Shipping' === $single ) {
+		return __( 'Livraison', 'refungi-child' );
+	}
+	if ( 'Shipping %d' === $single ) {
+		return __( 'Livraison', 'refungi-child' ) . ' %d';
+	}
+	return $translation;
+}
+add_filter( 'ngettext_with_context', 'refungi_child_shipping_package_ngettext', 99, 6 );
