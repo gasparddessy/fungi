@@ -173,6 +173,9 @@ function refungi_child_is_kit_product( $product = null ) {
 		$id = (int) $product;
 	} else {
 		$id = (int) get_the_ID();
+		if ( $id <= 0 && function_exists( 'get_queried_object_id' ) ) {
+			$id = (int) get_queried_object_id();
+		}
 	}
 	if ( $id <= 0 ) {
 		return false;
@@ -364,15 +367,26 @@ function refungi_child_is_visites_page() {
 }
 
 /**
- * True when the current main query is a legal page (Mentions légales or
- * CGV, any WPML language, matched by slug so no page ID is assumed).
+ * True when the current main query is the Mentions légales / legal notice
+ * page (any WPML language, matched by slug). Excludes CGV.
  */
-function refungi_child_is_legal_page() {
+function refungi_child_is_legal_notice_page() {
 	return is_page(
 		array(
 			'mentions-legales',
 			'wettelijke-vermeldingen',
 			'legal-notices',
+		)
+	);
+}
+
+/**
+ * True when the current main query is a legal page (Mentions légales or
+ * CGV, any WPML language, matched by slug so no page ID is assumed).
+ */
+function refungi_child_is_legal_page() {
+	return refungi_child_is_legal_notice_page() || is_page(
+		array(
 			'cgv',
 			'algemene-verkoopsvoorwaarden',
 			'gsc',
