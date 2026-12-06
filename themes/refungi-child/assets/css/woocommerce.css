@@ -28,7 +28,8 @@
 /* Stepped checkout progress indicator (Panier -> Informations -> Confirmation) */
 .refungi-wc-steps { margin-bottom: 36px; }
 
-/* Notices stay visible, refugi radius. */
+/* Notices stay visible, site radius. Error text is set below so it
+   beats Bridge (Raleway, bold, uppercase, #303030). */
 .woocommerce-message,
 .woocommerce-info,
 .woocommerce-error {
@@ -2058,16 +2059,93 @@ body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid textarea,
 body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid .select2-container .select2-selection--single {
 	border-bottom: 2px solid var(--erreur) !important;
 }
+/* Invalid labels stay the site label colour. The red state is the
+   underline, not the label. */
 body.refungi-page.woocommerce-checkout #customer_details .form-row.woocommerce-invalid label,
 body.refungi-page.woocommerce-checkout #customer_details .form-row.refungi-invalid label,
 body.refungi-page.woocommerce-checkout form .form-row.woocommerce-invalid label,
-body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid label { color: var(--erreur) !important; }
+body.refungi-page.woocommerce-checkout form .form-row.refungi-invalid label {
+	color: var(--t56) !important;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+}
+/* Dimitri, 5 Dec 2026: error messages use the same type and colour as
+   the rest of the site (Sora, 15px, ink), not Bridge Raleway uppercase
+   and not the red used only for the invalid underline. */
 .refungi-field-error {
 	display: block;
 	margin-top: 6px;
-	font-size: 13px;
-	line-height: 1.45;
-	color: var(--erreur);
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--marc) !important;
+}
+body.refungi-page.woocommerce-cart .woocommerce-error,
+body.refungi-page.woocommerce-checkout .woocommerce-error,
+body.refungi-page.single-product .woocommerce-error,
+body.refungi-page.woocommerce-cart .woocommerce .woocommerce-error,
+body.refungi-page.woocommerce-checkout .woocommerce .woocommerce-error,
+body.refungi-page.single-product .woocommerce .woocommerce-error {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: 15px !important;
+	font-weight: 400 !important;
+	line-height: 1.6 !important;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	color: var(--marc) !important;
+	background: var(--gris) !important;
+	background-color: var(--gris) !important;
+	border: 1px solid var(--erreur) !important;
+	border-radius: 16px;
+	padding: 16px 20px !important;
+}
+body.refungi-page.woocommerce-cart .woocommerce-error li,
+body.refungi-page.woocommerce-checkout .woocommerce-error li,
+body.refungi-page.single-product .woocommerce-error li {
+	font-family: inherit !important;
+	font-size: inherit !important;
+	font-weight: inherit !important;
+	line-height: inherit !important;
+	letter-spacing: inherit !important;
+	text-transform: none !important;
+	color: inherit !important;
+	background: none !important;
+	border: 0 !important;
+	border-radius: 0;
+	padding: 0 !important;
+	margin: 0 0 8px;
+	list-style: none;
+}
+body.refungi-page.woocommerce-cart .woocommerce-error li:last-child,
+body.refungi-page.woocommerce-checkout .woocommerce-error li:last-child,
+body.refungi-page.single-product .woocommerce-error li:last-child {
+	margin-bottom: 0;
+}
+body.refungi-page.woocommerce-cart .woocommerce-error::before,
+body.refungi-page.woocommerce-checkout .woocommerce-error::before,
+body.refungi-page.single-product .woocommerce-error::before,
+body.refungi-page.woocommerce-cart .woocommerce-error li::before,
+body.refungi-page.woocommerce-checkout .woocommerce-error li::before,
+body.refungi-page.single-product .woocommerce-error li::before {
+	content: none !important;
+	display: none !important;
+}
+body.refungi-page.woocommerce-cart .woocommerce-error a,
+body.refungi-page.woocommerce-checkout .woocommerce-error a,
+body.refungi-page.single-product .woocommerce-error a {
+	font-family: inherit !important;
+	font-weight: 600;
+	letter-spacing: normal !important;
+	text-transform: none !important;
+	color: var(--marc) !important;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 body.refungi-page.woocommerce-checkout #customer_details .woocommerce-additional-fields .form-row textarea,
 body.refungi-page.woocommerce-checkout .woocommerce-additional-fields textarea {
