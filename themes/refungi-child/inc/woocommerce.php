@@ -46,9 +46,9 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'refungi_child_cart_fragments' 
 /**
  * Mini-cart drawer body and foot. WooCommerce still renders the line
  * items (woocommerce_mini_cart). The foot is the mockup order: subtotal
- * from the live cart, a delivery note with no rate, Checkout, then
- * View cart. The default WC total and buttons are hidden in CSS so
- * this does not remove their hooks.
+ * from the live cart, a delivery note with the live postal rate,
+ * Checkout, then View cart. The default WC total and buttons are
+ * hidden in CSS so this does not remove their hooks.
  *
  * @return string
  */
@@ -109,7 +109,7 @@ function refungi_child_drawer_foot() {
 				<dd class="t-ink drawer__subtotal"><?php echo wp_kses_post( $subtotal ); ?></dd>
 			</div>
 		</dl>
-		<p class="t-small drawer__ship"><?php esc_html_e( 'Envoi par la poste en Belgique, ou retrait gratuit à la ferme : tu choisis à l’étape suivante.', 'refungi-child' ); ?></p>
+		<p class="t-small drawer__ship"><?php echo esc_html( refungi_child_drawer_shipping_note() ); ?></p>
 		<a class="btn btn--primary btn--block" href="<?php echo esc_url( $checkout_url ); ?>"><?php esc_html_e( 'Commander', 'refungi-child' ); ?></a>
 		<a class="btn btn--outline btn--block" href="<?php echo esc_url( $cart_url ); ?>"><?php esc_html_e( 'Voir le panier', 'refungi-child' ); ?></a>
 	</div>
@@ -450,7 +450,11 @@ function refungi_child_cart_card_script() {
 		var actions = document.querySelector('.woocommerce-cart form.woocommerce-cart-form td.actions');
 		if (totals && actions) {
 			var checkoutButton = actions.querySelector('a.checkout-button');
-			if (checkoutButton) { totals.appendChild(checkoutButton); }
+			var perks = totals.querySelector('.refungi-cart-perks');
+			if (checkoutButton) {
+				if (perks) { totals.insertBefore(checkoutButton, perks); }
+				else { totals.appendChild(checkoutButton); }
+			}
 		}
 		var timer = null;
 		function scheduleUpdate() {

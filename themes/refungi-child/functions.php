@@ -21,6 +21,7 @@ require_once get_stylesheet_directory() . '/inc/i18n.php';
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/enqueue.php';
 require_once get_stylesheet_directory() . '/inc/woocommerce.php';
+require_once get_stylesheet_directory() . '/inc/farm-pickup.php';
 require_once get_stylesheet_directory() . '/inc/visite-request.php';
 
 /**
