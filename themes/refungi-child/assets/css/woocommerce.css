@@ -1,10 +1,12 @@
 /* ==========================================================================
    Refungi - WooCommerce visual layer (product, cart, checkout, thank-you)
    Visual only. No selector in this file sets display:none on a payment
-   gateway, a shipping method, bpost fields, Stripe fields, PayPal buttons,
-   coupons, checkout fields, notices or the place-order button. Amounts
-   always come from WooCommerce. Live engines kept: bpost Shipping Manager,
-   Stripe, PayPal, and bank transfer.
+   gateway, Stripe fields, PayPal buttons, coupons, notices or the
+   place-order button. Amounts always come from WooCommerce. While farm
+   pickup is the selected method, the street, postcode and city fields
+   and the Bpost block are hidden; they stay visible for postal delivery.
+   Live engines kept: bpost Shipping Manager, Stripe, PayPal, and bank
+   transfer.
    ========================================================================== */
 
 .woocommerce .refungi-wc-wrap,
@@ -2149,4 +2151,150 @@ body.refungi-page .drawer .mini_cart_item .remove {
 	body.refungi-page .refungi-wc-wrap .steps li { gap: 5px; flex: none; }
 	body.refungi-page .refungi-wc-wrap .steps__num { width: 20px; height: 20px; font-size: 11px; }
 	body.refungi-page .refungi-wc-wrap .steps__sep { width: 12px; flex: none; }
+}
+
+/* Farm pickup. Cart names the next step and does not list methods.
+   Checkout radios use the mockup choice cards. The price is the
+   WooCommerce rate (Bpost, or zero for local pickup). */
+body.refungi-page.woocommerce-cart .refungi-cart-shipping-next {
+	display: block;
+	white-space: normal;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--t72);
+}
+body.refungi-page.woocommerce-cart .refungi-cart-perks {
+	margin-top: 8px;
+}
+body.refungi-page.woocommerce-cart .refungi-cart-perks li span {
+	min-width: 0;
+}
+body.refungi-page.woocommerce-checkout .refungi-shipping-price {
+	display: block;
+	font-weight: 600;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception {
+	margin: 8px 0 28px;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception__title {
+	margin: 0 0 16px;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+	font-size: var(--fs-s);
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--marc) !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choices {
+	display: grid;
+	gap: 12px;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice {
+	display: grid !important;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 16px;
+	align-items: center;
+	margin: 0;
+	padding: 18px 22px;
+	border: 1.25px solid var(--t24);
+	border-radius: 20px;
+	background: #fff;
+	cursor: pointer;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice.is-checked {
+	border-color: var(--marc);
+	background: #fcfbfb;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice input {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	border: 1.25px solid var(--t48);
+	border-radius: 50%;
+	background: #fff;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice input::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--marc);
+	transform: scale(0);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice input:checked {
+	border-color: var(--marc);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice input:checked::before {
+	transform: scale(1);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice__title {
+	display: block;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-weight: 600;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--marc);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice__desc {
+	display: block;
+	margin-top: 2px;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--t72);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice__note {
+	margin-top: 8px;
+	max-width: 46ch;
+	color: var(--t56);
+}
+body.refungi-page.woocommerce-checkout .refungi-reception .choice__price {
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-weight: 600;
+	font-size: 15px;
+	white-space: nowrap;
+	color: var(--marc);
+}
+body.refungi-page.woocommerce-checkout .refungi-pickup-hint {
+	margin: 0;
+	padding-top: 24px;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--marc);
+}
+body.refungi-page.woocommerce-checkout .refungi-shipping-next,
+body.refungi-page.woocommerce-order .refungi-shipping-next {
+	margin-top: 24px;
+	font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--marc);
+}
+body.refungi-pickup.woocommerce-checkout #billing_address_1_field,
+body.refungi-pickup.woocommerce-checkout #billing_address_2_field,
+body.refungi-pickup.woocommerce-checkout #billing_postcode_field,
+body.refungi-pickup.woocommerce-checkout #billing_city_field,
+body.refungi-pickup.woocommerce-checkout #billing_state_field,
+body.refungi-pickup.woocommerce-checkout #shipping_address_1_field,
+body.refungi-pickup.woocommerce-checkout #shipping_address_2_field,
+body.refungi-pickup.woocommerce-checkout #shipping_postcode_field,
+body.refungi-pickup.woocommerce-checkout #shipping_city_field,
+body.refungi-pickup.woocommerce-checkout #shipping_state_field,
+body.refungi-pickup.woocommerce-checkout .refungi-postal-extra,
+body.refungi-pickup.woocommerce-checkout #bpost_shipping_method,
+body.refungi-pickup.woocommerce-checkout .bpost-shipping,
+body.refungi-pickup.woocommerce-checkout .shippingmanager,
+body.refungi-pickup.woocommerce-checkout .bpost-shm,
+body.refungi-pickup.woocommerce-checkout #bpost-shm-container {
+	display: none !important;
 }
