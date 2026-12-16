@@ -82,16 +82,30 @@ $context                 = function_exists( 'refungi_child_shipping_context' ) ?
 							</span>
 							<span class="choice__price"><?php echo refungi_child_rate_price_html( $method ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_price HTML. ?></span>
 						</label>
-						<?php if ( ! $is_pickup ) : ?>
-							<div class="refungi-postal-extra">
-								<?php do_action( 'woocommerce_after_shipping_rate', $method, $index ); ?>
-							</div>
-						<?php else : ?>
-							<?php do_action( 'woocommerce_after_shipping_rate', $method, $index ); ?>
-						<?php endif; ?>
 					<?php endforeach; ?>
 				</div>
-				<p class="t-text refungi-pickup-hint" data-refungi-pickup-hint<?php echo refungi_child_is_farm_pickup_rate( $chosen_method ) ? '' : ' hidden'; ?>><?php esc_html_e( 'On t’envoie l’adresse de la ferme et les horaires de retrait par e-mail. Le retrait est gratuit.', 'refungi-child' ); ?></p>
+				<?php
+				$chosen_is_pickup = refungi_child_is_farm_pickup_rate( $chosen_method );
+				foreach ( $available_methods as $method ) :
+					$is_pickup = refungi_child_is_farm_pickup_rate( $method );
+					ob_start();
+					do_action( 'woocommerce_after_shipping_rate', $method, $index );
+					$after_html = trim( (string) ob_get_clean() );
+					if ( '' === $after_html ) {
+						continue;
+					}
+					if ( ! $is_pickup ) :
+						?>
+						<div class="refungi-postal-extra" data-refungi-postal-extra<?php echo $chosen_is_pickup ? ' hidden style="display:none"' : ''; ?>>
+							<?php echo $after_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output of woocommerce_after_shipping_rate. ?>
+						</div>
+						<?php
+					else :
+						echo $after_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output of woocommerce_after_shipping_rate.
+					endif;
+				endforeach;
+				?>
+				<p class="t-text refungi-pickup-hint" data-refungi-pickup-hint<?php echo $chosen_is_pickup ? '' : ' hidden style="display:none"'; ?>><?php esc_html_e( 'On t’envoie l’adresse de la ferme et les horaires de retrait par e-mail. Le retrait est gratuit.', 'refungi-child' ); ?></p>
 			</div>
 		<?php elseif ( ! $has_calculated_shipping || ! $formatted_destination ) : ?>
 			<?php echo wp_kses_post( apply_filters( 'woocommerce_shipping_may_be_available_html', __( 'Enter your address to view shipping options.', 'woocommerce' ) ) ); ?>

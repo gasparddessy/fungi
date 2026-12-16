@@ -615,7 +615,33 @@ function refungi_child_reception_script() {
 	?>
 	<script>
 	(function () {
-		var ADDRESS = ['billing_address_1', 'billing_postcode', 'billing_city', 'shipping_address_1', 'shipping_postcode', 'shipping_city'];
+		var HIDE_ADDRESS = ['billing_address_1', 'billing_address_2', 'billing_postcode', 'billing_city', 'billing_state', 'shipping_address_1', 'shipping_address_2', 'shipping_postcode', 'shipping_city', 'shipping_state'];
+		var REQUIRED_ADDRESS = ['billing_address_1', 'billing_postcode', 'billing_city', 'shipping_address_1', 'shipping_postcode', 'shipping_city'];
+		var POSTAL_EXTRA = '.refungi-postal-extra, [data-refungi-postal-extra], #bpost_shipping_method, .bpost-shipping, .shippingmanager, .bpost-shm, #bpost-shm-container';
+		function setPickupHidden(el, hide) {
+			if (!el) { return; }
+			if (hide) {
+				if (!el.hasAttribute('data-refungi-pickup-hidden')) {
+					el.setAttribute('data-refungi-prev-display', el.style.display || '');
+					el.setAttribute('data-refungi-pickup-hidden', '1');
+				}
+				el.hidden = true;
+				el.style.setProperty('display', 'none', 'important');
+			} else if (el.hasAttribute('data-refungi-pickup-hidden')) {
+				var prev = el.getAttribute('data-refungi-prev-display') || '';
+				el.removeAttribute('data-refungi-pickup-hidden');
+				el.removeAttribute('data-refungi-prev-display');
+				el.hidden = false;
+				if (prev) {
+					el.style.display = prev;
+				} else {
+					el.style.removeProperty('display');
+				}
+			} else if (el.hasAttribute('data-refungi-postal-extra')) {
+				el.hidden = false;
+				el.style.removeProperty('display');
+			}
+		}
 		function place() {
 			var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-refungi-reception]'));
 			blocks.forEach(function (el) {
@@ -647,27 +673,49 @@ function refungi_child_reception_script() {
 				choice.classList.toggle('is-checked', on);
 			});
 			var hint = document.querySelector('[data-refungi-pickup-hint]');
-			if (hint) { hint.hidden = !pickup; }
-			ADDRESS.forEach(function (id) {
+			if (hint) {
+				hint.hidden = !pickup;
+				if (pickup) {
+					hint.style.removeProperty('display');
+				} else {
+					hint.style.setProperty('display', 'none', 'important');
+				}
+			}
+			HIDE_ADDRESS.forEach(function (id) {
+				setPickupHidden(document.getElementById(id + '_field'), pickup);
+			});
+			REQUIRED_ADDRESS.forEach(function (id) {
 				var row = document.getElementById(id + '_field');
 				var control = document.getElementById(id);
 				if (!row) { return; }
 				if (pickup) {
 					row.classList.remove('validate-required', 'woocommerce-invalid', 'woocommerce-invalid-required-field', 'refungi-invalid');
 					if (control) {
+						if (control.hasAttribute('required')) {
+							control.setAttribute('data-refungi-had-required', '1');
+						}
 						control.removeAttribute('required');
+						control.removeAttribute('aria-required');
 						control.removeAttribute('aria-invalid');
 					}
 					var error = row.querySelector('.refungi-field-error');
 					if (error && error.parentNode) { error.parentNode.removeChild(error); }
 				} else {
 					row.classList.add('validate-required');
+					if (control) {
+						control.setAttribute('aria-required', 'true');
+						if (control.getAttribute('data-refungi-had-required') === '1') {
+							control.setAttribute('required', 'required');
+							control.removeAttribute('data-refungi-had-required');
+						}
+					}
 				}
 			});
-			var shipTo = document.getElementById('ship-to-different-address');
-			if (shipTo) { shipTo.hidden = pickup; }
-			var shipFields = document.querySelector('.woocommerce-shipping-fields');
-			if (shipFields) { shipFields.hidden = pickup; }
+			document.querySelectorAll(POSTAL_EXTRA).forEach(function (el) {
+				setPickupHidden(el, pickup);
+			});
+			setPickupHidden(document.getElementById('ship-to-different-address'), pickup);
+			setPickupHidden(document.querySelector('.woocommerce-shipping-fields'), pickup);
 		}
 		function refresh() {
 			place();
