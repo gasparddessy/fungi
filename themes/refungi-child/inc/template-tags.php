@@ -624,9 +624,15 @@ function refungi_child_language_switcher() {
 /**
  * Farm address lines. NL uses Havenlaan / Brussel; EN uses Brussels;
  * FR uses Avenue du Port / Bruxelles. Tour & Taxis is never translated.
+ *
+ * @param string|null $lang Language code, or null for the current language.
+ * @return string[]
  */
-function refungi_child_farm_address_lines() {
-	$lang = refungi_child_current_language();
+function refungi_child_farm_address_lines( $lang = null ) {
+	if ( ! is_string( $lang ) || '' === $lang ) {
+		$lang = refungi_child_current_language();
+	}
+	$lang = substr( $lang, 0, 2 );
 	if ( 'nl' === $lang ) {
 		return array( 'Tour & Taxis', 'Havenlaan 86C/99', '1000 Brussel' );
 	}
