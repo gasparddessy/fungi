@@ -2264,6 +2264,9 @@ body.refungi-page.woocommerce-checkout .refungi-reception .choice__price {
 	white-space: nowrap;
 	color: var(--marc);
 }
+body.refungi-page.woocommerce-checkout .refungi-postal-extra {
+	margin-top: 16px;
+}
 body.refungi-page.woocommerce-checkout .refungi-pickup-hint {
 	margin: 0;
 	padding-top: 24px;
